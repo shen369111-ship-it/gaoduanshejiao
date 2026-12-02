@@ -546,13 +546,20 @@
           <div class="relative w-36 h-36 rounded-xl bg-white p-2 mb-2 flex items-center justify-center overflow-hidden border border-ivory-200 shadow">
             <img id="tip-qr-img" src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信赞赏收款码" class="w-full h-full object-contain rounded-lg" />
           </div>
-          <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" id="tip-qr-title">扫码赞赏 ¥28.00</p>
+          <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" id="tip-qr-title">微信扫码赞赏 ¥28.00</p>
           <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">付款后可联系微信 <strong class="font-mono text-amberGold-500 select-all">zs-hot369</strong> 核对或直接登记寄语</p>
         </div>
       </div>
 
-      <button type="button" onclick="submitTip()" class="w-full py-3 rounded-full text-xs font-semibold bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-colors shadow-md">
-        我已扫码赞赏 · 发布金色寄语
+      <label class="flex items-center gap-2 cursor-pointer select-none mb-3 px-2 py-1.5 rounded-xl bg-ivory-100/80 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10">
+        <input id="tip-paid-checkbox" type="checkbox" onchange="updateTipSubmitButtonState()"
+          class="w-4 h-4 rounded accent-amberGold-400 cursor-pointer shrink-0" />
+        <span class="text-xs text-zinc-700 dark:text-zinc-200">我已完成扫码赞赏支付</span>
+      </label>
+
+      <button id="tip-submit-btn" type="button" disabled onclick="submitTip()"
+        class="w-full py-3 rounded-full text-xs font-semibold bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed transition-all">
+        请先勾选「我已完成扫码赞赏支付」
       </button>
     </div>
   </div>
@@ -1865,33 +1872,50 @@
     // -----------------------------------------------------------------------
     let currentTipPayMethod = 'wechat';
 
+    function updateTipPayDisplay() {
+      const amountInput = document.getElementById('tip-custom-amount');
+      const qrTitle = document.getElementById('tip-qr-title');
+      if (!amountInput || !qrTitle) return;
+      const amount = Math.max(1, Number(amountInput.value) || 28);
+      const channelLabel = currentTipPayMethod === 'alipay' ? '支付宝扫码赞赏' : '微信扫码赞赏';
+      qrTitle.textContent = `${channelLabel} ¥${amount.toFixed(2)}`;
+    }
+
+    function setTipAmount(val) {
+      const amountInput = document.getElementById('tip-custom-amount');
+      if (amountInput) {
+        amountInput.value = val;
+      }
+      updateTipPayDisplay();
+    }
+
     function openTipModal(artId) {
       pendingTipArtId = artId;
       const art = appState.artworks.find(a => a.id === artId);
       if (art) {
         document.getElementById('tip-author-label').textContent = `向策展人「${art.author.name}」发送艺术赞赏，支持独立创作。`;
       }
+      const paidCheckbox = document.getElementById('tip-paid-checkbox');
+      if (paidCheckbox) paidCheckbox.checked = false;
       selectTipPayMethod('wechat');
       updateTipPayDisplay();
+      updateTipSubmitButtonState();
       document.getElementById('tip-modal').classList.remove('hidden');
     }
 
-    function closeTipModal() {
-      document.getElementById('tip-modal').classList.add('hidden');
-      pendingTipArtId = null;
-    }
-
-    function setTipAmount(val) {
-      document.getElementById('tip-custom-amount').value = val;
-      updateTipPayDisplay();
-    }
-
-    function updateTipPayDisplay() {
-      const amount = Math.max(1, Number(document.getElementById('tip-custom-amount')?.value) || 28);
-      const qrTitle = document.getElementById('tip-qr-title');
-      if (qrTitle) {
-        const channelText = currentTipPayMethod === 'wechat' ? '微信扫码赞赏' : '支付宝扫码赞赏';
-        qrTitle.textContent = `${channelText} ¥${amount.toFixed(2)}`;
+    function updateTipSubmitButtonState() {
+      const paidCheckbox = document.getElementById('tip-paid-checkbox');
+      const btn = document.getElementById('tip-submit-btn');
+      if (!btn) return;
+      const isPaid = paidCheckbox ? paidCheckbox.checked : false;
+      if (isPaid) {
+        btn.disabled = false;
+        btn.textContent = '发布金色赞赏寄语';
+        btn.className = 'w-full py-3 rounded-full text-xs font-semibold bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 cursor-pointer transition-all shadow-md';
+      } else {
+        btn.disabled = true;
+        btn.textContent = '请先勾选「我已完成扫码赞赏支付」';
+        btn.className = 'w-full py-3 rounded-full text-xs font-semibold bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed transition-all';
       }
     }
 
