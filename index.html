@@ -329,23 +329,25 @@
         <div class="mb-4">
           <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">选择支付方式</label>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="selectPayMethod('wechat')" id="pay-wechat" class="pay-method-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border-2 border-amberGold-400 bg-amberGold-400/10 text-xs font-medium transition-all">
-              <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">微</span>
+            <button type="button" onclick="selectPayMethod('wechat')" id="pay-wechat" class="pay-method-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all shadow-sm">
+              <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8.69 14.87c-.32 0-.59-.26-.59-.58 0-.33.27-.59.59-.59.33 0 .59.26.59.59 0 .32-.26.58-.59.58zm4.82 0c-.32 0-.59-.26-.59-.58 0-.33.27-.59.59-.59.33 0 .59.26.59.59 0 .32-.26.58-.59.58zM15.8 9.24c.23 0 .45.02.67.05-.6-2.79-3.61-4.86-7.17-4.86-4.01 0-7.26 2.71-7.26 6.06 0 1.93 1.09 3.65 2.79 4.76l-.7 2.11 2.45-1.23c.88.24 1.8.38 2.72.38.23 0 .45-.01.67-.03-.14-.48-.22-.99-.22-1.52 0-3.18 3.04-5.72 6.05-5.72zm4.89 5.72c0-2.79-2.71-5.05-6.05-5.05-3.34 0-6.05 2.26-6.05 5.05 0 2.79 2.71 5.05 6.05 5.05.72 0 1.42-.11 2.08-.31l2.04 1.02-.58-1.76c1.52-.93 2.51-2.37 2.51-4zm-8.06-.82c-.27 0-.49-.22-.49-.49s.22-.49.49-.49.49.22.49.49-.22.49-.49.49zm4.02 0c-.27 0-.49-.22-.49-.49s.22-.49.49-.49.49.22.49.49-.22.49-.49.49z"/></svg>
+              </span>
               <span>微信支付</span>
             </button>
-            <button type="button" onclick="selectPayMethod('apple')" id="pay-apple" class="pay-method-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium transition-all">
-              <span class="w-5 h-5 rounded-full bg-zinc-800 text-white flex items-center justify-center text-[10px] font-bold"></span>
-              <span>Apple Pay / 扫码</span>
+            <button type="button" onclick="selectPayMethod('alipay')" id="pay-alipay" class="pay-method-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium text-zinc-600 dark:text-zinc-300 transition-all">
+              <span class="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center text-[11px] font-bold shrink-0">支</span>
+              <span>支付宝</span>
             </button>
           </div>
         </div>
 
         <!-- 静态收款码展示 -->
-        <div class="flex flex-col items-center justify-center p-4 rounded-2xl bg-ivory-100/70 dark:bg-obsidian-950 border border-ivory-200 dark:border-white/5 mb-4 text-center">
+        <div id="checkout-qr-box" class="flex flex-col items-center justify-center p-4 rounded-2xl bg-emerald-500/5 dark:bg-obsidian-950 border border-emerald-500/30 mb-4 text-center transition-colors">
           <div class="relative w-44 h-44 rounded-xl bg-white p-2 mb-2.5 flex items-center justify-center overflow-hidden border border-ivory-200 shadow-sm">
             <img id="checkout-qr-img" src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信收款码" class="w-full h-full object-contain" />
           </div>
-          <p class="text-xs font-medium" id="checkout-qr-title">微信扫码 / 长按识别付款</p>
+          <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" id="checkout-qr-title">微信扫码 / 长按识别付款</p>
           <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5" id="checkout-qr-desc">请使用微信扫描或长按识别上方二维码支付对应金额</p>
         </div>
 
@@ -978,7 +980,38 @@
     }
 
     function selectPayMethod(method) {
-// ... existing code ... -->
+      const wechatBtn = document.getElementById('pay-wechat');
+      const alipayBtn = document.getElementById('pay-alipay');
+      const qrBox = document.getElementById('checkout-qr-box');
+      const qrTitle = document.getElementById('checkout-qr-title');
+      const qrDesc = document.getElementById('checkout-qr-desc');
+      const qrImg = document.getElementById('checkout-qr-img');
+
+      if (!wechatBtn || !alipayBtn) return;
+
+      if (method === 'wechat') {
+        wechatBtn.className = 'pay-method-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all shadow-sm';
+        alipayBtn.className = 'pay-method-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium text-zinc-600 dark:text-zinc-300 transition-all';
+        if (qrBox) qrBox.className = 'flex flex-col items-center justify-center p-4 rounded-2xl bg-emerald-500/5 dark:bg-obsidian-950 border border-emerald-500/30 mb-4 text-center transition-colors';
+        if (qrTitle) {
+          qrTitle.textContent = '微信扫码 / 长按识别付款';
+          qrTitle.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400';
+        }
+        if (qrDesc) qrDesc.textContent = '请使用微信扫描或长按识别上方二维码支付对应金额';
+        if (qrImg) qrImg.alt = '微信收款码';
+      } else {
+        alipayBtn.className = 'pay-method-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-sky-500 bg-sky-500/10 text-xs font-semibold text-sky-700 dark:text-sky-300 transition-all shadow-sm';
+        wechatBtn.className = 'pay-method-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium text-zinc-600 dark:text-zinc-300 transition-all';
+        if (qrBox) qrBox.className = 'flex flex-col items-center justify-center p-4 rounded-2xl bg-sky-500/5 dark:bg-obsidian-950 border border-sky-500/30 mb-4 text-center transition-colors';
+        if (qrTitle) {
+          qrTitle.textContent = '支付宝扫码 / 保存相册扫一扫付款';
+          qrTitle.className = 'text-xs font-semibold text-sky-600 dark:text-sky-400';
+        }
+        if (qrDesc) qrDesc.textContent = '请使用支付宝扫描或保存上方二维码后打开支付宝扫一扫付款';
+        if (qrImg) qrImg.alt = '支付宝收款码';
+      }
+    }
+
     // 验证口令并解锁内容（支持一码一用防重复）
     function confirmCheckoutPayment() {
       const codeInput = document.getElementById('checkout-unlock-code');
