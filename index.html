@@ -501,16 +501,19 @@
 
   <!-- 4. 赞赏创作者弹窗 -->
   <div id="tip-modal" onclick="if(event.target === this) closeTipModal()" class="fixed inset-0 z-[70] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-8 shadow-2xl animate-fade-up">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-serif text-xl font-bold">赞赏支持独立创作者</h3>
+    <div class="w-full max-w-md rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-7 shadow-2xl animate-fade-up max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="text-[10px] font-mono tracking-[0.2em] uppercase text-amberGold-500">CURATOR APPRECIATION</span>
+          <h3 class="font-serif text-xl font-bold mt-0.5">赞赏支持独立创作者</h3>
+        </div>
         <button onclick="closeTipModal()" class="w-8 h-8 rounded-full bg-ivory-200/70 dark:bg-white/10 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
       <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-4" id="tip-author-label">您的赞赏将直接支持创作者的下一期艺术创作。</p>
 
-      <div class="grid grid-cols-3 gap-2.5 mb-4">
+      <div class="grid grid-cols-3 gap-2.5 mb-3">
         <button type="button" onclick="setTipAmount(18)" class="py-2 rounded-xl border border-ivory-300 dark:border-white/15 hover:border-amberGold-400 font-mono text-xs font-semibold">¥18</button>
         <button type="button" onclick="setTipAmount(28)" class="py-2 rounded-xl border border-amberGold-400 bg-amberGold-400/10 font-mono text-xs font-semibold text-amberGold-600 dark:text-amberGold-300">¥28</button>
         <button type="button" onclick="setTipAmount(68)" class="py-2 rounded-xl border border-ivory-300 dark:border-white/15 hover:border-amberGold-400 font-mono text-xs font-semibold">¥68</button>
@@ -518,16 +521,38 @@
 
       <div class="mb-3">
         <label class="block text-xs font-medium mb-1">自定义赞赏金额 (¥)</label>
-        <input id="tip-custom-amount" type="number" min="1" value="28" class="w-full px-4 py-2 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 font-mono text-sm focus:outline-none focus:border-amberGold-400" />
+        <input id="tip-custom-amount" type="number" min="1" value="28" oninput="updateTipPayDisplay()" class="w-full px-4 py-2 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 font-mono text-sm focus:outline-none focus:border-amberGold-400" />
       </div>
 
-      <div class="mb-5">
+      <div class="mb-3">
         <label class="block text-xs font-medium mb-1">附带藏家寄语（将带金色徽章置顶展示）</label>
         <input id="tip-message" type="text" placeholder="写下对作品的喜爱与鼓励..." class="w-full px-4 py-2 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 text-xs focus:outline-none focus:border-amberGold-400" />
       </div>
 
+      <!-- 赞赏收款通道切换与二维码 -->
+      <div class="mb-3">
+        <div class="grid grid-cols-2 gap-2 mb-2.5">
+          <button type="button" onclick="selectTipPayMethod('wechat')" id="tip-pay-wechat" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>微信赞赏</span>
+          </button>
+          <button type="button" onclick="selectTipPayMethod('alipay')" id="tip-pay-alipay" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium text-zinc-600 dark:text-zinc-300 transition-all">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            <span>支付宝赞赏</span>
+          </button>
+        </div>
+
+        <div id="tip-qr-box" class="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-emerald-500/5 dark:bg-obsidian-950 border border-emerald-500/30 text-center">
+          <div class="relative w-36 h-36 rounded-xl bg-white p-2 mb-2 flex items-center justify-center overflow-hidden border border-ivory-200 shadow">
+            <img id="tip-qr-img" src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信赞赏收款码" class="w-full h-full object-contain rounded-lg" />
+          </div>
+          <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" id="tip-qr-title">扫码赞赏 ¥28.00</p>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">付款后可联系微信 <strong class="font-mono text-amberGold-500 select-all">zs-hot369</strong> 核对或直接登记寄语</p>
+        </div>
+      </div>
+
       <button type="button" onclick="submitTip()" class="w-full py-3 rounded-full text-xs font-semibold bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-colors shadow-md">
-        确认赞赏并置顶留言
+        我已扫码赞赏 · 发布金色寄语
       </button>
     </div>
   </div>
@@ -1838,12 +1863,16 @@
     // -----------------------------------------------------------------------
     // 赞赏弹窗逻辑
     // -----------------------------------------------------------------------
+    let currentTipPayMethod = 'wechat';
+
     function openTipModal(artId) {
       pendingTipArtId = artId;
       const art = appState.artworks.find(a => a.id === artId);
       if (art) {
         document.getElementById('tip-author-label').textContent = `向策展人「${art.author.name}」发送艺术赞赏，支持独立创作。`;
       }
+      selectTipPayMethod('wechat');
+      updateTipPayDisplay();
       document.getElementById('tip-modal').classList.remove('hidden');
     }
 
@@ -1854,6 +1883,47 @@
 
     function setTipAmount(val) {
       document.getElementById('tip-custom-amount').value = val;
+      updateTipPayDisplay();
+    }
+
+    function updateTipPayDisplay() {
+      const amount = Math.max(1, Number(document.getElementById('tip-custom-amount')?.value) || 28);
+      const qrTitle = document.getElementById('tip-qr-title');
+      if (qrTitle) {
+        const channelText = currentTipPayMethod === 'wechat' ? '微信扫码赞赏' : '支付宝扫码赞赏';
+        qrTitle.textContent = `${channelText} ¥${amount.toFixed(2)}`;
+      }
+    }
+
+    function selectTipPayMethod(method) {
+      currentTipPayMethod = method;
+      const wechatBtn = document.getElementById('tip-pay-wechat');
+      const alipayBtn = document.getElementById('tip-pay-alipay');
+      const qrBox = document.getElementById('tip-qr-box');
+      const qrImg = document.getElementById('tip-qr-img');
+      const qrTitle = document.getElementById('tip-qr-title');
+      if (!wechatBtn || !alipayBtn) return;
+
+      if (method === 'wechat') {
+        wechatBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all';
+        alipayBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium text-zinc-600 dark:text-zinc-300 transition-all';
+        if (qrBox) qrBox.className = 'flex flex-col items-center justify-center p-3.5 rounded-2xl bg-emerald-500/5 dark:bg-obsidian-950 border border-emerald-500/30 text-center';
+        if (qrImg) {
+          qrImg.src = 'https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg';
+          qrImg.alt = '微信赞赏收款码';
+        }
+        if (qrTitle) qrTitle.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400';
+      } else {
+        alipayBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 border-sky-500 bg-sky-500/10 text-xs font-semibold text-sky-700 dark:text-sky-300 transition-all';
+        wechatBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium text-zinc-600 dark:text-zinc-300 transition-all';
+        if (qrBox) qrBox.className = 'flex flex-col items-center justify-center p-3.5 rounded-2xl bg-sky-500/5 dark:bg-obsidian-950 border border-sky-500/30 text-center';
+        if (qrImg) {
+          qrImg.src = 'https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0486.jpeg';
+          qrImg.alt = '支付宝赞赏收款码';
+        }
+        if (qrTitle) qrTitle.className = 'text-xs font-semibold text-sky-600 dark:text-sky-400';
+      }
+      updateTipPayDisplay();
     }
 
     function submitTip() {
