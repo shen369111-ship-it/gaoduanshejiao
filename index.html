@@ -336,7 +336,7 @@
   <!-- ===================================================================== -->
   <!-- 2. 收银台支付弹窗 (Checkout Modal)                                      -->
   <!-- ===================================================================== -->
-  <div id="checkout-modal" class="fixed inset-0 z-[70] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="checkout-modal" onclick="if(event.target === this) closeCheckoutModal()" class="fixed inset-0 z-[70] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-8 shadow-2xl animate-fade-up">
       <div class="flex items-center justify-between mb-6">
         <div>
@@ -1837,6 +1837,40 @@
       }
     }
 
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+      pendingCheckout = null;
+    }
+
+    function confirmCheckoutPayment() {
+      if (!pendingCheckout) {
+        closeCheckoutModal();
+        return;
+      }
+
+      if (pendingCheckout.type === 'ppv' && pendingCheckout.artId) {
+        if (!appState.unlockedIds.includes(pendingCheckout.artId)) {
+          appState.unlockedIds.push(pendingCheckout.artId);
+        }
+        appState.creatorEarnings.ppvSales += pendingCheckout.price;
+        showToast('支付成功！已为您永久解锁该策展专栏', 'emerald');
+      } else if (pendingCheckout.type === 'plan' && pendingCheckout.planId) {
+        appState.userTier = pendingCheckout.planId;
+        appState.creatorEarnings.subscriptionShare += pendingCheckout.price;
+        updateUserTierUI();
+        showToast('订阅成功！尊贵的 LUMIÈRE+ 会员权益已即时生效', 'gold');
+      }
+
+      const targetArtId = pendingCheckout.artId || currentLightboxArtId;
+      saveState();
+      closeCheckoutModal();
+      renderHero();
+      renderGallery();
+      if (targetArtId) {
+        renderLightboxContent(targetArtId);
+      }
+    }
+
     // -----------------------------------------------------------------------
     // 10. 创作者打赏系统 (Tip Jar)
     // -----------------------------------------------------------------------
@@ -2093,4 +2127,3 @@
   </script>
 </body>
 </html>
-     
