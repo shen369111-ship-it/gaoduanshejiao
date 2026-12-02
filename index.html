@@ -125,8 +125,8 @@
             <button class="copy-btn" onclick="copyOrder()">复制单号</button>
         </div>
         <div class="pay-qr-placeholder">
-            <!-- 请将下方的 src 替换为您自己的收款码图片直链 -->
-            <img src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="收款码" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">
+            <!-- 已替换为您自己的微信收款码直链 -->
+            <img src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信收款码" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">
         </div>
         <div class="unlock-input-group">
             <input type="text" class="unlock-input" id="unlockCodeInput" placeholder="输入解锁码">
@@ -389,15 +389,13 @@
       <!-- 模拟扫码 / 确认区域 -->
       <div class="flex items-center justify-between p-3.5 rounded-2xl bg-ivory-100/70 dark:bg-obsidian-950 border border-ivory-200 dark:border-white/5 mb-6">
         <div class="flex items-center gap-3">
-          <!-- 极简艺术二维码 SVG -->
-          <div class="w-12 h-12 rounded-lg bg-white p-1.5 shrink-0 flex items-center justify-center">
-            <svg viewBox="0 0 36 36" class="w-full h-full text-obsidian-950" fill="currentColor">
-              <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-24h4v4h-4V4zm0 8h4v4h-4v-4zm-8 4h4v4H8v-4zm12 0h4v4h-4v-4zm8 0h4v4h-4v-4zm-12 4h4v4h-4v-4zm8 4h4v4h-4v-4zm-8 4h4v4h-4v-4zm12 0h4v4h-4v-4z"/>
-            </svg>
+          <!-- 真实微信收款码展示 -->
+          <div class="w-16 h-16 rounded-lg bg-white p-1 shrink-0 flex items-center justify-center overflow-hidden border border-ivory-200">
+            <img src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信收款码" class="w-full h-full object-contain" />
           </div>
           <div class="text-xs">
             <p class="font-medium">即时艺术数字交付</p>
-            <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5">支付后永久解锁高清原图与全文</p>
+            <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5">请使用微信扫描左侧二维码支付</p>
           </div>
         </div>
       </div>
