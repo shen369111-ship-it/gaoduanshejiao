@@ -296,7 +296,7 @@
     </div>
   </div>
 
-  <!-- 2. 收银台支付弹窗 (静态收款码 + 客服微信 zs-hot369 + 口令解锁) -->
+  <!-- 2. 收银台支付弹窗 (微信 & 支付宝双渠道 + 静态收款码 + 客服微信 zs-hot369 + 口令解锁) -->
   <div id="checkout-modal" onclick="if(event.target === this) closeCheckoutModal()" class="fixed inset-0 z-[70] hidden bg-black/85 backdrop-blur-md overflow-y-auto p-4">
     <div class="min-h-full flex items-center justify-center">
       <div class="w-full max-w-md rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-8 shadow-2xl animate-fade-up my-4">
@@ -325,7 +325,7 @@
           </div>
         </div>
 
-        <!-- 支付方式选择 -->
+        <!-- 支付方式选择（微信支付 / 支付宝） -->
         <div class="mb-4">
           <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">选择支付方式</label>
           <div class="grid grid-cols-2 gap-2.5">
@@ -383,7 +383,7 @@
           <!-- 步骤3：完成支付按钮 -->
           <button id="checkout-confirm-btn" type="button" disabled onclick="confirmCheckoutPayment()"
             class="w-full py-3 rounded-full font-semibold text-xs bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed transition-all">
-            请先勾选已付款并输入解锁码
+            请先勾选「我已完成扫码付款」
           </button>
         </div>
       </div>
@@ -902,7 +902,7 @@
 
     const STORAGE_KEY = 'lumiere_monetization_state_v1';
 
-    // 有效解锁口令库（建议删除通用短口令，使用不易猜到的专属核销码发给已付款客户）
+    // 有效解锁口令库（一码一用防重复）
     const VALID_UNLOCK_CODES = [
       'LUM-9821A', 'LUM-7439B', 'LUM-6154C', 'LUM-8392D', 'LUM-4907E',
       'VIP-3819X', 'VIP-5724Y', 'VIP-9163Z', 'ART-6482M', 'ART-2951N'
@@ -916,7 +916,41 @@
       likedIds: [],
       bookmarkedIds: [],
       followedAuthors: ['author-2'],
-// ... existing code ... -->
+      mainView: 'gallery',
+      category: '全部',
+      sortBy: 'latest',
+      searchQuery: '',
+      heroIndex: 0,
+      artworks: INITIAL_ARTWORKS,
+      creatorEarnings: {
+        subscriptionShare: 1480.00,
+        ppvSales: 964.00,
+        tipsReceived: 620.00
+      }
+    };
+
+    let currentLightboxArtId = null;
+    let pendingCheckout = null;
+    let pendingTipArtId = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            artworks: parsed.artworks && parsed.artworks.length ? parsed.artworks : INITIAL_ARTWORKS
+          };
+        }
+      } catch (e) {
+        console.warn('读取本地存储失败，使用默认初始数据', e);
+      }
+    }
+
+    function saveState() {
+      try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           theme: appState.theme,
           userTier: appState.userTier,
@@ -929,18 +963,690 @@
           creatorEarnings: appState.creatorEarnings
         }));
       } catch (e) {
-// ... existing code ... -->
+        console.warn('写入本地存储失败', e);
+      }
+    }
+
+    function showToast(message, type = 'default') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const accentClass = type === 'gold'
+        ? 'border-amberGold-400/60 bg-obsidian-900 text-amberGold-300'
+        : type === 'emerald'
+          ? 'border-emerald-500/50 bg-obsidian-900 text-emerald-300'
+          : 'border-white/15 bg-obsidian-900 text-zinc-100';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-xs font-medium backdrop-blur-xl animate-fade-up ${accentClass}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === 'gold' ? 'bg-amberGold-400' : type === 'emerald' ? 'bg-emerald-400' : 'bg-zinc-400'}"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function copyWechatId() {
+      const wechatId = 'zs-hot369';
+      const tempInput = document.createElement('input');
+      tempInput.value = wechatId;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('已复制微信号 zs-hot369，请前往微信添加好友获取解锁码', 'emerald');
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      if (appState.theme === 'dark') {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+    }
+
+    function cycleUserTier() {
+      const order = ['free', 'collector', 'patron'];
+      const nextIdx = (order.indexOf(appState.userTier) + 1) % order.length;
+      appState.userTier = order[nextIdx];
+      updateUserTierUI();
+      saveState();
+      renderGallery();
+      if (currentLightboxArtId) {
+        renderLightboxContent(currentLightboxArtId);
+      }
+      const names = {
+        free: '普通访客（付费墙拦截生效中）',
+        collector: 'LUMIÈRE+ 藏家月卡（VIP全免 · 单篇7折）',
+        patron: 'Patron 年度赞助人（全站100%畅读）'
+      };
+      showToast(`已切换演示身份为：${names[appState.userTier]}`, 'gold');
+    }
+
+    function updateUserTierUI() {
+      const dot = document.getElementById('user-tier-dot');
+      const label = document.getElementById('user-tier-label');
+      const bannerTitle = document.getElementById('banner-title');
+      const bannerDesc = document.getElementById('banner-desc');
+
+      if (appState.userTier === 'free') {
+        dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+        label.textContent = '普通访客';
+        bannerTitle.textContent = '探索 LUMIÈRE+ 艺术藏家计划：解锁全站深度摄影手记与建筑私享档案';
+        bannerDesc.textContent = '支持创作者独立出版，单篇专栏低至 ¥15 起，或成为 LUMIÈRE+ 会员畅读全站 VIP 特展。';
+      } else if (appState.userTier === 'collector') {
+        dot.className = 'w-2 h-2 rounded-full bg-amberGold-400 animate-pulse';
+        label.textContent = 'LUMIÈRE+ 藏家';
+        bannerTitle.textContent = '尊贵的 LUMIÈRE+ 藏家会员：您已解锁全站 VIP 特展，单篇买断享 7 折优惠';
+        bannerDesc.textContent = '所有标有「LUMIÈRE+ 专享」的深度图文与 4K 无损原图现已为您完整开放。';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        label.textContent = 'Patron 赞助人';
+        bannerTitle.textContent = '感谢您成为 LUMIÈRE 年度赞助人：全站所有付费专栏与典藏画册已 100% 畅读';
+        bannerDesc.textContent = '您的年度赞助正在直接支持 4 位签约独立视觉艺术家进行驻地创作。';
+      }
+
+      const btnFree = document.getElementById('plan-btn-free');
+      const btnCol = document.getElementById('plan-btn-collector');
+      const btnPat = document.getElementById('plan-btn-patron');
+      if (btnFree && btnCol && btnPat) {
+        btnFree.textContent = appState.userTier === 'free' ? '当前所处等级' : '切换为免费读者';
+        btnCol.textContent = appState.userTier === 'collector' ? '✓ 当前已订阅月卡' : '立即开通藏家月卡 · ¥58';
+        btnPat.textContent = appState.userTier === 'patron' ? '✓ 当前尊享赞助人' : '升级赞助人年卡 · ¥498';
+      }
+    }
+
+    function canAccessArtwork(art) {
+      if (art.accessType === 'free') return true;
+      if (appState.userTier === 'patron') return true;
+      if (art.accessType === 'vip' && appState.userTier === 'collector') return true;
+      if (appState.unlockedIds.includes(art.id)) return true;
+      return false;
+    }
+
+    function getEffectivePrice(art) {
+      if (appState.userTier === 'collector') {
+        return Number((art.price * 0.7).toFixed(2));
+      }
+      return art.price;
+    }
+
+    function renderHero() {
+      const featured = appState.artworks.slice(0, 3);
+      const container = document.getElementById('hero-slides');
+      const indicators = document.getElementById('hero-indicators');
+      const current = featured[appState.heroIndex % featured.length];
+
+      const badgeHtml = current.accessType === 'free'
+        ? `<span class="px-3 py-1 rounded-full text-[11px] font-mono bg-white/15 backdrop-blur-md border border-white/20">OPEN CURATION · 免费特展</span>`
+        : current.accessType === 'vip'
+          ? `<span class="px-3 py-1 rounded-full text-[11px] font-mono bg-amberGold-400 text-obsidian-950 font-semibold">LUMIÈRE+ VIP 专享特展</span>`
+          : `<span class="px-3 py-1 rounded-full text-[11px] font-mono bg-amberGold-400/90 text-obsidian-950 font-semibold">付费典藏专栏 · ¥${current.price}</span>`;
+
+      container.innerHTML = `
+        <img src="${current.image}" alt="${current.title}" class="w-full h-full object-cover object-center scale-105 transition-transform duration-1000" />
+        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/55 to-black/20"></div>
+        <div class="absolute inset-0 p-6 sm:p-10 lg:p-14 flex flex-col justify-end max-w-3xl">
+          <div class="flex items-center gap-3 mb-4">
+            ${badgeHtml}
+            <span class="text-xs font-mono text-zinc-300">${current.category}</span>
+          </div>
+          <h1 class="font-serif text-2xl sm:text-4xl lg:text-[42px] font-bold leading-tight mb-3 text-white">
+            ${current.title}
+          </h1>
+          <p class="text-xs sm:text-sm text-zinc-300 line-clamp-2 mb-6 leading-relaxed max-w-2xl">
+            ${current.excerpt}
+          </p>
+          <div class="flex flex-wrap items-center gap-4">
+            <button onclick="openLightbox('${current.id}')" class="px-6 py-3 rounded-full text-xs font-semibold bg-white text-obsidian-950 hover:bg-amberGold-300 transition-colors shadow-lg flex items-center gap-2">
+              <span>进入策展阅读</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+            <div onclick="openCreatorDrawer('${current.author.id}')" class="flex items-center gap-2.5 cursor-pointer group">
+              <img src="${current.author.avatar}" alt="${current.author.name}" class="w-8 h-8 rounded-full object-cover border border-white/30" />
+              <div class="text-left">
+                <p class="text-xs font-medium text-white group-hover:text-amberGold-300 transition-colors">${current.author.name}</p>
+                <p class="text-[10px] font-mono text-zinc-400">${current.camera}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      indicators.innerHTML = featured.map((_, idx) => `
+        <button onclick="setHeroSlide(${idx})" aria-label="切换特展 ${idx + 1}"
+          class="h-1.5 rounded-full transition-all ${idx === (appState.heroIndex % featured.length) ? 'w-7 bg-amberGold-400' : 'w-2 bg-white/40 hover:bg-white/70'}">
+        </button>
+      `).join('');
+    }
+
+    function nextHeroSlide() {
+      appState.heroIndex = (appState.heroIndex + 1) % 3;
+      renderHero();
+    }
+
+    function prevHeroSlide() {
+      appState.heroIndex = (appState.heroIndex - 1 + 3) % 3;
+      renderHero();
+    }
+
+    function setHeroSlide(idx) {
+      appState.heroIndex = idx;
+      renderHero();
+    }
+
+    const CATEGORIES = ['全部', '建筑空间', '胶片摄影', '数字艺术', '生活方式', '视觉随笔', '已购 / 收藏'];
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = appState.category === cat;
+        return `
+          <button onclick="setCategory('${cat}')"
+            class="px-4 py-1.5 rounded-full text-xs font-medium transition-all shrink-0 border ${
+              active
+                ? 'bg-ivory-900 dark:bg-amberGold-400 text-ivory-50 dark:text-obsidian-950 border-transparent shadow-sm'
+                : 'bg-ivory-100/70 dark:bg-obsidian-900 text-zinc-600 dark:text-zinc-400 border-ivory-200 dark:border-white/10 hover:border-amberGold-400/60'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setMainView(view) {
+      appState.mainView = view;
+      const navGal = document.getElementById('nav-gallery');
+      const navPaid = document.getElementById('nav-paid');
+      if (view === 'gallery') {
+        navGal.className = 'px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-white dark:bg-obsidian-800 text-ivory-900 dark:text-white shadow-sm';
+        navPaid.className = 'px-4 py-1.5 rounded-full text-xs font-medium transition-all text-zinc-600 dark:text-zinc-400 hover:text-ivory-900 dark:hover:text-white flex items-center gap-1.5';
+      } else {
+        navPaid.className = 'px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-white dark:bg-obsidian-800 text-ivory-900 dark:text-white shadow-sm flex items-center gap-1.5';
+        navGal.className = 'px-4 py-1.5 rounded-full text-xs font-medium transition-all text-zinc-600 dark:text-zinc-400 hover:text-ivory-900 dark:hover:text-white';
+      }
+      renderGallery();
+    }
+
+    function setCategory(cat) {
+      appState.category = cat;
+      renderCategoryFilters();
+      renderGallery();
+    }
+
+    function setSort(sortKey) {
+      appState.sortBy = sortKey;
+      ['latest', 'popular', 'likes'].forEach(k => {
+        const el = document.getElementById(`sort-${k}`);
+        if (k === sortKey) {
+          el.className = 'px-3 py-1 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-800 shadow-sm transition-all text-ivory-900 dark:text-white';
+        } else {
+          el.className = 'px-3 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-ivory-900 dark:hover:text-white transition-all';
+        }
+      });
+      renderGallery();
+    }
+
+    function handleSearch(val) {
+      appState.searchQuery = val.trim().toLowerCase();
+      renderGallery();
+    }
+
+    function resetFilters(e) {
+      if (e) e.preventDefault();
+      appState.mainView = 'gallery';
+      appState.category = '全部';
+      appState.sortBy = 'latest';
+      appState.searchQuery = '';
+      const searchInput = document.getElementById('search-input');
+      if (searchInput) searchInput.value = '';
+      setMainView('gallery');
+      renderCategoryFilters();
+      setSort('latest');
+    }
+
+    function renderGallery() {
+      let list = [...appState.artworks];
+
+      if (appState.mainView === 'paid') {
+        list = list.filter(a => a.accessType !== 'free');
+      }
+
+      if (appState.category === '已购 / 收藏') {
+        list = list.filter(a => appState.unlockedIds.includes(a.id) || appState.bookmarkedIds.includes(a.id));
+      } else if (appState.category !== '全部') {
+        list = list.filter(a => a.category === appState.category);
+      }
+
+      if (appState.searchQuery) {
+        list = list.filter(a =>
+          a.title.toLowerCase().includes(appState.searchQuery) ||
+          a.author.name.toLowerCase().includes(appState.searchQuery) ||
+          a.category.toLowerCase().includes(appState.searchQuery) ||
+          a.excerpt.toLowerCase().includes(appState.searchQuery)
+        );
+      }
+
+      if (appState.sortBy === 'popular') {
+        list.sort((a, b) => b.views - a.views);
+      } else if (appState.sortBy === 'likes') {
+        list.sort((a, b) => b.likes - a.likes);
+      } else {
+        list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+
+      const galleryEl = document.getElementById('masonry-gallery');
+      const emptyEl = document.getElementById('empty-state');
+      const countEl = document.getElementById('gallery-count');
+
+      countEl.textContent = `共 ${list.length} 件策展作品`;
+
+      if (list.length === 0) {
+        galleryEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      galleryEl.innerHTML = list.map(art => {
+        const unlocked = canAccessArtwork(art);
+        const isLiked = appState.likedIds.includes(art.id);
+        const isBookmarked = appState.bookmarkedIds.includes(art.id);
+
+        let badge = '';
+        if (art.accessType === 'free') {
+          badge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-black/55 text-zinc-200 backdrop-blur-md border border-white/15">免费公开</span>`;
+        } else if (unlocked) {
+          badge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-emerald-500/90 text-obsidian-950 font-semibold backdrop-blur-md flex items-center gap-1">✓ 已解锁权限</span>`;
+        } else if (art.accessType === 'vip') {
+          badge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-amberGold-400 text-obsidian-950 font-semibold shadow-md flex items-center gap-1">★ LUMIÈRE+ 专享</span>`;
+        } else {
+          const effPrice = getEffectivePrice(art);
+          badge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-obsidian-950/85 text-amberGold-300 border border-amberGold-400/50 font-semibold backdrop-blur-md flex items-center gap-1">🔒 单篇 ¥${effPrice}</span>`;
+        }
+
+        return `
+          <article class="masonry-item group rounded-2xl overflow-hidden bg-white dark:bg-obsidian-900 border border-ivory-200/90 dark:border-white/10 hover:border-amberGold-400/60 transition-all duration-300 shadow-sm hover:shadow-xl">
+            <div onclick="openLightbox('${art.id}')" class="relative overflow-hidden cursor-pointer bg-obsidian-850">
+              <img src="${art.image}" alt="${art.title}" loading="lazy"
+                class="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-700" />
+              <div class="absolute top-3.5 left-3.5 flex items-center gap-2">
+                ${badge}
+              </div>
+              <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-mono bg-black/65 text-zinc-200 backdrop-blur-md">
+                  ${art.category}
+                </span>
+                <span class="px-3 py-1 rounded-full text-[11px] font-medium bg-white/95 text-obsidian-950 shadow">
+                  ${unlocked ? '阅读全文' : '试读与解锁'}
+                </span>
+              </div>
+            </div>
+
+            <div class="p-5">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div onclick="openCreatorDrawer('${art.author.id}')" class="flex items-center gap-2 cursor-pointer group/author">
+                  <img src="${art.author.avatar}" alt="${art.author.name}" class="w-6 h-6 rounded-full object-cover" />
+                  <span class="text-xs font-medium text-zinc-700 dark:text-zinc-300 group-hover/author:text-amberGold-400 transition-colors">${art.author.name}</span>
+                </div>
+                <span class="text-[11px] font-mono text-zinc-400">${art.createdAt}</span>
+              </div>
+
+              <h2 onclick="openLightbox('${art.id}')" class="font-serif text-lg font-bold leading-snug mb-2 cursor-pointer group-hover:text-amberGold-500 dark:group-hover:text-amberGold-300 transition-colors">
+                ${art.title}
+              </h2>
+
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed mb-4">
+                ${art.excerpt}
+              </p>
+
+              <div class="pt-3.5 border-t border-ivory-200/70 dark:border-white/10 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+                <div class="flex items-center gap-3.5">
+                  <button onclick="toggleLike('${art.id}')" class="flex items-center gap-1 hover:text-rose-500 transition-colors ${isLiked ? 'text-rose-500 font-semibold' : ''}">
+                    <svg class="w-4 h-4 ${isLiked ? 'fill-current' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    <span class="font-mono text-[11px]">${art.likes}</span>
+                  </button>
+                  <button onclick="openTipModal('${art.id}')" class="flex items-center gap-1 hover:text-amberGold-400 transition-colors" title="赞赏支持创作者">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="font-mono text-[11px]">¥${art.tipsTotal}</span>
+                  </button>
+                </div>
+
+                <button onclick="toggleBookmark('${art.id}')" class="hover:text-amberGold-400 transition-colors ${isBookmarked ? 'text-amberGold-400' : ''}" title="加入灵感收藏夹">
+                  <svg class="w-4 h-4 ${isBookmarked ? 'fill-current' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openLightbox(artId) {
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+      currentLightboxArtId = artId;
+      art.views += 1;
+      saveState();
+
+      document.getElementById('lb-category-badge').textContent = art.category;
+      renderLightboxContent(artId);
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+      currentLightboxArtId = null;
+      renderGallery();
+    }
+
+    function renderLightboxContent(artId) {
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+
+      const unlocked = canAccessArtwork(art);
+      const isLiked = appState.likedIds.includes(art.id);
+      const isFollowed = appState.followedAuthors.includes(art.author.id);
+      const accessBadge = document.getElementById('lb-access-badge');
+
+      if (art.accessType === 'free') {
+        accessBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-zinc-500/15 text-zinc-500 dark:text-zinc-300';
+        accessBadge.textContent = 'OPEN ACCESS';
+      } else if (unlocked) {
+        accessBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-500 font-semibold';
+        accessBadge.textContent = '✓ UNLOCKED · 已解锁完整内容';
+      } else {
+        accessBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amberGold-400/20 text-amberGold-500 dark:text-amberGold-300 font-semibold';
+        accessBadge.textContent = art.accessType === 'vip' ? 'LUMIÈRE+ VIP ONLY' : `PREMIUM · ¥${getEffectivePrice(art)}`;
+      }
+
+      const bodyEl = document.getElementById('lightbox-body');
+
+      let articleBodyHtml = '';
+      if (unlocked) {
+        articleBodyHtml = `
+          <div class="space-y-5 text-sm sm:text-base text-zinc-700 dark:text-zinc-200 leading-8 font-normal">
+            ${art.content.map(p => `<p>${p}</p>`).join('')}
+          </div>
+
+          ${art.accessType !== 'free' ? `
+            <div class="mt-8 p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-300">✦ 藏家专属数字附件已就绪</p>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">包含 6000px 无水印高分辨率原图包与创作者技术参数手稿。</p>
+              </div>
+              <button onclick="showToast('正在打包下载《${art.title}》4K 典藏原图包...', 'emerald')" class="px-4 py-2 rounded-full text-xs font-semibold bg-emerald-500 text-obsidian-950 hover:bg-emerald-400 transition-colors shrink-0">
+                下载 4K 无损原图包
+              </button>
+            </div>
+          ` : ''}
+        `;
+      } else {
+        const effPrice = getEffectivePrice(art);
+        const fadeClass = appState.theme === 'dark' ? 'paywall-fade-dark' : 'paywall-fade-light';
+        articleBodyHtml = `
+          <div class="relative">
+            <div class="space-y-4 text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-8 select-none">
+              <p>${art.content[0]}</p>
+              <p class="blur-[4px] opacity-60">${art.content[1] || '本段包含核心策展解析与未公开拍摄技术档案，解锁后即可阅读全部深度内容与高清无损原图。'}</p>
+            </div>
+
+            <div class="relative -mt-20 pt-24 pb-4 ${fadeClass}">
+              <div class="rounded-3xl p-6 sm:p-8 bg-ivory-100/95 dark:bg-obsidian-850/95 border border-amberGold-400/50 shadow-2xl text-center max-w-xl mx-auto">
+                <div class="w-11 h-11 rounded-2xl bg-amberGold-400/20 text-amberGold-500 dark:text-amberGold-300 flex items-center justify-center mx-auto mb-3">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                </div>
+                <h4 class="font-serif text-xl sm:text-2xl font-bold mb-2">
+                  ${art.accessType === 'vip' ? '此特展为 LUMIÈRE+ 会员专享内容' : '解锁完整深度策展手记与高清原图'}
+                </h4>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-6">
+                  ${art.accessType === 'vip'
+                    ? '加入 LUMIÈRE+ 藏家计划，立即畅读全站所有 VIP 深度摄影手札、暗房配方与建筑测绘档案。'
+                    : `支持创作者「${art.author.name}」的独立出版，买断后永久可阅并可下载无水印 4K 原图。`}
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                  ${art.accessType === 'ppv' ? `
+                    <button onclick="openCheckoutForArtwork('${art.id}')" class="w-full sm:w-auto px-6 py-3 rounded-full text-xs font-semibold bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-colors shadow-lg">
+                      单篇永久解锁 · ¥${effPrice} ${appState.userTier === 'collector' ? '(已享7折)' : ''}
+                    </button>
+                  ` : ''}
+                  <button onclick="openMembershipModal()" class="w-full sm:w-auto px-6 py-3 rounded-full text-xs font-semibold ${art.accessType === 'vip' ? 'bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 shadow-lg' : 'border border-ivory-300 dark:border-white/20 hover:border-amberGold-400'} transition-colors">
+                    ${art.accessType === 'vip' ? '开通 LUMIÈRE+ 会员畅读 · ¥58/月' : '开通会员全站畅读 · ¥58/月'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      bodyEl.innerHTML = `
+        <div class="rounded-2xl overflow-hidden bg-black mb-7 border border-ivory-200 dark:border-white/10">
+          <img src="${art.image}" alt="${art.title}" class="w-full max-h-[62vh] object-contain mx-auto" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-3">
+          <span>${art.camera}</span>
+          <span>发布于 ${art.createdAt} · ${art.views.toLocaleString()} 次策展浏览</span>
+        </div>
+
+        <h1 class="font-serif text-2xl sm:text-4xl font-bold leading-tight mb-6">
+          ${art.title}
+        </h1>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-ivory-100/80 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 mb-8">
+          <div onclick="closeLightbox(); openCreatorDrawer('${art.author.id}')" class="flex items-center gap-3 cursor-pointer">
+            <img src="${art.author.avatar}" alt="${art.author.name}" class="w-11 h-11 rounded-full object-cover border border-amberGold-400/50" />
+            <div>
+              <p class="text-sm font-semibold hover:text-amberGold-400 transition-colors">${art.author.name}</p>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">${art.author.role}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button onclick="toggleFollowAuthorInLightbox('${art.author.id}')" class="px-4 py-1.5 rounded-full text-xs font-medium border transition-colors ${isFollowed ? 'border-ivory-300 dark:border-white/20 text-zinc-500' : 'bg-ivory-900 dark:bg-white text-ivory-50 dark:text-obsidian-950'}">
+              ${isFollowed ? '✓ 已关注' : '+ 关注创作者'}
+            </button>
+            <button onclick="openTipModal('${art.id}')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-amberGold-400/15 text-amberGold-600 dark:text-amberGold-300 border border-amberGold-400/40 hover:bg-amberGold-400 hover:text-obsidian-950 transition-colors">
+              ¥ 赞赏作者
+            </button>
+          </div>
+        </div>
+
+        <blockquote class="pl-4 border-l-2 border-amberGold-400 text-sm sm:text-base italic text-zinc-600 dark:text-zinc-300 mb-6 leading-relaxed">
+          ${art.excerpt}
+        </blockquote>
+
+        ${articleBodyHtml}
+
+        <div class="mt-10 pt-6 border-t border-ivory-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button onclick="toggleLike('${art.id}', true)" class="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border transition-colors ${isLiked ? 'border-rose-500 bg-rose-500/10 text-rose-500' : 'border-ivory-300 dark:border-white/15 hover:border-rose-400'}">
+              <svg class="w-4 h-4 ${isLiked ? 'fill-current' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              <span>赞赏共鸣 (${art.likes})</span>
+            </button>
+            <button onclick="openTipModal('${art.id}')" class="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-colors font-semibold">
+              <span>☕ 请作者喝杯手冲 (已获 ¥${art.tipsTotal})</span>
+            </button>
+          </div>
+          <span class="text-xs text-zinc-400 font-mono">已有 ${art.tipsCount} 位藏家赞赏支持</span>
+        </div>
+
+        <div class="mt-10 pt-8 border-t border-ivory-200 dark:border-white/10">
+          <h4 class="font-serif text-lg font-bold mb-4">藏家沙龙评论 (${art.comments.length})</h4>
+          <form onsubmit="submitComment(event, '${art.id}')" class="flex gap-2.5 mb-6">
+            <input id="comment-input-${art.id}" type="text" required placeholder="分享您的观展感受或技术探讨..."
+              class="flex-1 px-4 py-2.5 rounded-full bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 text-xs focus:outline-none focus:border-amberGold-400" />
+            <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-ivory-900 dark:bg-white text-ivory-50 dark:text-obsidian-950 hover:opacity-90 shrink-0">
+              发布评论
+            </button>
+          </form>
+
+          <div class="space-y-3.5">
+            ${art.comments.length === 0 ? `<p class="text-xs text-zinc-400 py-4 text-center">暂无评论，成为第一位留下策展笔记的藏家吧。</p>` : ''}
+            ${art.comments.map(c => `
+              <div class="p-4 rounded-2xl ${c.isTipper ? 'bg-amberGold-400/10 border border-amberGold-400/30' : 'bg-ivory-100/70 dark:bg-obsidian-850 border border-ivory-200/70 dark:border-white/5'}">
+                <div class="flex items-center justify-between mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold">${c.user}</span>
+                    ${c.badge ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amberGold-400 text-obsidian-950 font-semibold">${c.badge}</span>` : ''}
+                  </div>
+                  <span class="text-[11px] text-zinc-400">${c.time}</span>
+                </div>
+                <p class="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">${c.text}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleLike(artId, insideLightbox = false) {
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+      const idx = appState.likedIds.indexOf(artId);
+      if (idx > -1) {
+        appState.likedIds.splice(idx, 1);
+        art.likes -= 1;
+      } else {
+        appState.likedIds.push(artId);
+        art.likes += 1;
+        showToast('已点赞收藏该艺术作品');
+      }
+      saveState();
+      renderGallery();
+      if (insideLightbox) renderLightboxContent(artId);
+    }
+
+    function toggleBookmark(artId) {
+      const idx = appState.bookmarkedIds.indexOf(artId);
+      if (idx > -1) {
+        appState.bookmarkedIds.splice(idx, 1);
+        showToast('已从灵感收藏夹移除');
+      } else {
+        appState.bookmarkedIds.push(artId);
+        showToast('已加入个人灵感收藏夹', 'gold');
+      }
+      saveState();
+      renderGallery();
+    }
+
+    function toggleFollowAuthorInLightbox(authorId) {
+      const idx = appState.followedAuthors.indexOf(authorId);
+      if (idx > -1) {
+        appState.followedAuthors.splice(idx, 1);
+        showToast('已取消关注创作者');
+      } else {
+        appState.followedAuthors.push(authorId);
+        showToast('已关注该创作者，新作上线将第一时间通知您', 'emerald');
+      }
+      saveState();
+      if (currentLightboxArtId) renderLightboxContent(currentLightboxArtId);
+    }
+
+    function submitComment(e, artId) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-input-${artId}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+
+      const badgeMap = {
+        free: null,
+        collector: 'LUMIÈRE+ 藏家',
+        patron: 'Patron 年度赞助人'
+      };
+
+      art.comments.unshift({
+        user: '林知夏 (我)',
+        badge: badgeMap[appState.userTier],
+        text,
+        time: '刚刚',
+        isTipper: appState.userTier !== 'free'
+      });
+
+      saveState();
+      renderLightboxContent(artId);
+      showToast('评论已发布至藏家沙龙');
+    }
+
+    // -----------------------------------------------------------------------
+    // 收银台支付与微信/支付宝切换及口令解锁逻辑
+    // -----------------------------------------------------------------------
+    function openCheckoutForArtwork(artId) {
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+      const effectivePrice = getEffectivePrice(art);
+      const isDiscounted = appState.userTier === 'collector';
+
+      pendingCheckout = {
+        type: 'ppv',
+        artId: art.id,
+        title: '单篇付费专栏永久解锁',
+        itemName: `《${art.title}》`,
+        price: effectivePrice
+      };
+
       document.getElementById('checkout-title').textContent = pendingCheckout.title;
       document.getElementById('checkout-item-name').textContent = pendingCheckout.itemName;
       document.getElementById('checkout-price').textContent = `¥${effectivePrice.toFixed(2)}`;
       document.getElementById('checkout-unlock-code').value = '';
       const paidCheckbox = document.getElementById('checkout-paid-checkbox');
       if (paidCheckbox) paidCheckbox.checked = false;
+      selectPayMethod('wechat');
       handleUnlockCodeInput();
 
       const discountNote = document.getElementById('checkout-discount-note');
       if (isDiscounted) {
-// ... existing code ... -->
+        discountNote.classList.remove('hidden');
+        document.getElementById('checkout-saved-amount').textContent = `-¥${(art.price - effectivePrice).toFixed(2)}`;
+      } else {
+        discountNote.classList.add('hidden');
+      }
+
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function selectMembershipPlan(planId) {
+      if (planId === 'free') {
+        appState.userTier = 'free';
+        updateUserTierUI();
+        saveState();
+        renderGallery();
+        closeMembershipModal();
+        showToast('已切换为免费读者体验模式');
+        return;
+      }
+
+      const planMeta = {
+        collector: { title: '订阅 LUMIÈRE+ 藏家月卡', itemName: 'LUMIÈRE+ 藏家月卡（30天全站VIP权益）', price: 58 },
+        patron: { title: '升级 Patron 年度赞助人', itemName: 'Patron 年度赞助人（365天全站100%畅读）', price: 498 }
+      };
+
+      const selected = planMeta[planId];
+      pendingCheckout = {
+        type: 'plan',
+        planId,
+        title: selected.title,
+        itemName: selected.itemName,
+        price: selected.price
+      };
+
       document.getElementById('checkout-title').textContent = selected.title;
       document.getElementById('checkout-item-name').textContent = selected.itemName;
       document.getElementById('checkout-price').textContent = `¥${selected.price.toFixed(2)}`;
@@ -948,35 +1654,11 @@
       document.getElementById('checkout-unlock-code').value = '';
       const paidCheckbox = document.getElementById('checkout-paid-checkbox');
       if (paidCheckbox) paidCheckbox.checked = false;
+      selectPayMethod('wechat');
       handleUnlockCodeInput();
 
       closeMembershipModal();
       document.getElementById('checkout-modal').classList.remove('hidden');
-    }
-
-    // 实时监听付款勾选与解锁码输入，全部满足后激活「完成支付」按钮
-    function handleUnlockCodeInput() {
-      const codeInput = document.getElementById('checkout-unlock-code');
-      const paidCheckbox = document.getElementById('checkout-paid-checkbox');
-      const btn = document.getElementById('checkout-confirm-btn');
-      if (!codeInput || !btn) return;
-
-      const isChecked = paidCheckbox ? paidCheckbox.checked : true;
-      const val = codeInput.value.trim();
-
-      if (isChecked && val.length >= 4) {
-        btn.disabled = false;
-        btn.textContent = '完成支付 · 立即核销并解锁阅读';
-        btn.className = 'w-full py-3 rounded-full font-semibold text-xs bg-emerald-500 hover:bg-emerald-400 text-white cursor-pointer transition-all shadow-md';
-      } else if (!isChecked) {
-        btn.disabled = true;
-        btn.textContent = '请先勾选「我已完成扫码付款」';
-        btn.className = 'w-full py-3 rounded-full font-semibold text-xs bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed transition-all';
-      } else {
-        btn.disabled = true;
-        btn.textContent = '请输入客服发放的解锁码后完成支付';
-        btn.className = 'w-full py-3 rounded-full font-semibold text-xs bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed transition-all';
-      }
     }
 
     function selectPayMethod(method) {
@@ -1012,7 +1694,35 @@
       }
     }
 
-    // 验证口令并解锁内容（支持一码一用防重复）
+    function handleUnlockCodeInput() {
+      const codeInput = document.getElementById('checkout-unlock-code');
+      const paidCheckbox = document.getElementById('checkout-paid-checkbox');
+      const btn = document.getElementById('checkout-confirm-btn');
+      if (!codeInput || !btn) return;
+
+      const isChecked = paidCheckbox ? paidCheckbox.checked : true;
+      const val = codeInput.value.trim();
+
+      if (isChecked && val.length >= 4) {
+        btn.disabled = false;
+        btn.textContent = '完成支付 · 立即核销并解锁阅读';
+        btn.className = 'w-full py-3 rounded-full font-semibold text-xs bg-emerald-500 hover:bg-emerald-400 text-white cursor-pointer transition-all shadow-md';
+      } else if (!isChecked) {
+        btn.disabled = true;
+        btn.textContent = '请先勾选「我已完成扫码付款」';
+        btn.className = 'w-full py-3 rounded-full font-semibold text-xs bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed transition-all';
+      } else {
+        btn.disabled = true;
+        btn.textContent = '请输入客服发放的解锁码后完成支付';
+        btn.className = 'w-full py-3 rounded-full font-semibold text-xs bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed transition-all';
+      }
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+      pendingCheckout = null;
+    }
+
     function confirmCheckoutPayment() {
       const codeInput = document.getElementById('checkout-unlock-code');
       const code = (codeInput.value || '').trim().toUpperCase();
@@ -1037,7 +1747,6 @@
 
       if (!pendingCheckout) return;
 
-      // 记录已核销的解锁码，防止一码多用
       if (!appState.usedCodes) appState.usedCodes = [];
       appState.usedCodes.push(code);
 
