@@ -299,7 +299,7 @@
   <!-- 2. 收银台支付弹窗 (微信 & 支付宝双渠道 + 静态收款码 + 客服微信 zs-hot369 + 口令解锁) -->
   <div id="checkout-modal" onclick="if(event.target === this) closeCheckoutModal()" class="fixed inset-0 z-[70] hidden bg-black/85 backdrop-blur-md overflow-y-auto p-4">
     <div class="min-h-full flex items-center justify-center">
-      <div class="w-full max-w-md rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-8 shadow-2xl animate-fade-up my-4">
+      <div class="w-full max-w-md rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-7 shadow-2xl animate-fade-up my-4">
         <div class="flex items-center justify-between mb-5">
           <div>
             <span class="text-[10px] font-mono tracking-widest uppercase text-amberGold-500 dark:text-amberGold-400">LUMIÈRE SECURE CHECKOUT</span>
@@ -342,137 +342,62 @@
           </div>
         </div>
 
-        <!-- 静态收款码展示 -->
-        <div id="checkout-qr-box" class="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-emerald-500/5 dark:bg-obsidian-950 border border-emerald-500/30 mb-4 text-center transition-all">
-          <div class="w-full flex items-center justify-between text-[10px] font-mono text-zinc-500 dark:text-zinc-400 mb-3 px-1">
-            <span id="checkout-merchant-tag" class="flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>LUMIÈRE 官方直收 · 实名核验</span>
-            </span>
-            <span id="checkout-order-tag" class="text-amberGold-600 dark:text-amberGold-300">安全码校验</span>
-          </div>
-
-          <div class="relative w-48 h-48 rounded-2xl bg-white p-3 mb-3 flex items-center justify-center overflow-hidden border border-ivory-200 shadow-md">
-            <!-- 四角极简策展定位线 -->
-            <span class="pointer-events-none absolute top-1.5 left-1.5 w-3.5 h-3.5 border-t-2 border-l-2 border-amberGold-500 rounded-tl-sm"></span>
-            <span class="pointer-events-none absolute top-1.5 right-1.5 w-3.5 h-3.5 border-t-2 border-r-2 border-amberGold-500 rounded-tr-sm"></span>
-            <span class="pointer-events-none absolute bottom-1.5 left-1.5 w-3.5 h-3.5 border-b-2 border-l-2 border-amberGold-500 rounded-bl-sm"></span>
-            <span class="pointer-events-none absolute bottom-1.5 right-1.5 w-3.5 h-3.5 border-b-2 border-r-2 border-amberGold-500 rounded-br-sm"></span>
-            <img id="checkout-qr-img" src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信收款码" class="w-full h-full object-contain rounded-lg" />
-            <span id="checkout-qr-badge" class="pointer-events-none absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500 text-white shadow">
-              微信收款
-            </span>
-          </div>
-
-          <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" id="checkout-qr-title">微信扫码 / 长按识别付款</p>
-          <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5 leading-relaxed" id="checkout-qr-desc">请使用微信扫描或长按识别上方二维码支付对应金额，付款后保留截图以便核对</p>
-        </div>
-          <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" id="checkout-qr-title">微信扫码 / 长按识别付款</p>
-          <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5" id="checkout-qr-desc">请使用微信扫描或长按识别上方二维码支付对应金额</p>
-        </div>
-
-        <!-- 人工核对与添加微信获取解锁码模块 -->
-        <div class="mb-4 p-3.5 rounded-2xl bg-amberGold-400/10 border border-amberGold-400/35 text-center">
-          <p class="text-xs font-semibold text-amberGold-600 dark:text-amberGold-300 mb-1">
-            ✦ 扫码付款后，请添加策展客服微信获取专属解锁码
-          </p>
-          <div class="flex items-center justify-center gap-2 my-1.5">
-            <span class="text-xs text-zinc-600 dark:text-zinc-300">微信号：<strong class="font-mono text-sm text-ivory-900 dark:text-white select-all">zs-hot369</strong></span>
-            <button type="button" onclick="copyWechatId()" class="px-3 py-1 rounded-full bg-amberGold-400 text-obsidian-950 text-[11px] font-semibold hover:bg-amberGold-300 transition-colors shadow-sm">
-              一键复制微信号
-            </button>
-          </div>
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
-            添加时请备注「专栏名称」或直接发送付款成功截图
-          </p>
-        </div>
-
-        <!-- 付款确认与输入解锁码验证区 -->
-        <div class="space-y-3 pt-2 border-t border-ivory-200 dark:border-white/10">
-          <label class="flex items-center justify-center gap-2 cursor-pointer select-none py-1">
-            <input id="checkout-paid-checkbox" type="checkbox" onchange="handleUnlockCodeInput()"
-              class="w-4 h-4 rounded accent-amberGold-400 cursor-pointer" />
-            <span class="text-xs font-medium text-zinc-700 dark:text-zinc-200">我已完成扫码付款，并已向客服获取解锁码</span>
-          </label>
-
-          <input id="checkout-unlock-code" type="text" oninput="handleUnlockCodeInput()" placeholder="在此输入客服发放的解锁码（如 LUM-9821A）"
-            class="w-full px-4 py-2.5 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-300 dark:border-white/15 font-mono text-xs text-center uppercase tracking-widest focus:outline-none focus:border-amberGold-400" />
-
-          <button id="checkout-confirm-btn" type="button" disabled onclick="confirmCheckoutPayment()"
-            class="w-full py-3 rounded-full font-semibold text-xs bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed transition-all">
-            请先勾选「我已完成扫码付款」
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. LUMIÈRE+ 会员权益对比弹窗 -->
-  <div id="membership-modal" onclick="if(event.target === this) closeMembershipModal()" class="fixed inset-0 z-[65] hidden bg-black/80 backdrop-blur-xl overflow-y-auto p-4">
-    <div class="min-h-full flex items-center justify-center">
-      <div class="w-full max-w-4xl rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-10 shadow-2xl animate-fade-up my-4">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <span class="text-[10px] font-mono tracking-widest uppercase text-amberGold-500">LUMIÈRE+ MEMBERSHIP</span>
-            <h3 class="font-serif text-2xl sm:text-3xl font-bold mt-1">加入艺术藏家计划，支持独立视觉出版</h3>
-          </div>
-          <button onclick="closeMembershipModal()" class="w-9 h-9 rounded-full bg-ivory-200/70 dark:bg-white/10 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <!-- 免费读者 -->
-          <div class="rounded-2xl p-6 bg-ivory-100/70 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 flex flex-col justify-between">
-            <div>
-              <span class="text-xs font-mono text-zinc-500">READER</span>
-              <h4 class="font-serif text-xl font-bold mt-1">免费读者</h4>
-              <p class="font-mono text-2xl font-bold my-4">¥0 <span class="text-xs font-normal text-zinc-400">/ 永久</span></p>
-              <ul class="space-y-2.5 text-xs text-zinc-600 dark:text-zinc-300 mb-6">
-                <li>✓ 浏览全站公开策展画廊</li>
-                <li>✓ 免费试读所有付费专栏导语</li>
-                <li>✓ 参与藏家沙龙互动评论</li>
-              </ul>
+        <!-- 单列垂直堆叠：1. 静态收款码展示 -->
+        <div class="flex flex-col gap-4">
+          <div id="checkout-qr-box" class="w-full flex flex-col items-center justify-center p-5 rounded-2xl bg-emerald-500/5 dark:bg-obsidian-950 border border-emerald-500/30 text-center transition-all">
+            <div class="w-full flex items-center justify-between text-[10px] font-mono text-zinc-500 dark:text-zinc-400 mb-3 px-1">
+              <span id="checkout-merchant-tag" class="flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>LUMIÈRE 官方直收 · 实名核验</span>
+              </span>
+              <span id="checkout-order-tag" class="text-amberGold-600 dark:text-amberGold-300">安全码校验</span>
             </div>
-            <button id="plan-btn-free" onclick="selectMembershipPlan('free')" class="w-full py-2.5 rounded-full text-xs font-medium border border-ivory-300 dark:border-white/15 hover:border-amberGold-400 transition-colors">
-              当前所处等级
-            </button>
+
+            <div class="relative w-48 h-48 rounded-2xl bg-white p-3 mb-3 flex items-center justify-center overflow-hidden border border-ivory-200 shadow-md">
+              <span class="pointer-events-none absolute top-1.5 left-1.5 w-3.5 h-3.5 border-t-2 border-l-2 border-amberGold-500 rounded-tl-sm"></span>
+              <span class="pointer-events-none absolute top-1.5 right-1.5 w-3.5 h-3.5 border-t-2 border-r-2 border-amberGold-500 rounded-tr-sm"></span>
+              <span class="pointer-events-none absolute bottom-1.5 left-1.5 w-3.5 h-3.5 border-b-2 border-l-2 border-amberGold-500 rounded-bl-sm"></span>
+              <span class="pointer-events-none absolute bottom-1.5 right-1.5 w-3.5 h-3.5 border-b-2 border-r-2 border-amberGold-500 rounded-br-sm"></span>
+              <img id="checkout-qr-img" src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信收款码" class="w-full h-full object-contain rounded-lg" />
+              <span id="checkout-qr-badge" class="pointer-events-none absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500 text-white shadow">
+                微信收款
+              </span>
+            </div>
+
+            <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" id="checkout-qr-title">微信扫码 / 长按识别付款</p>
+            <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-1 leading-relaxed" id="checkout-qr-desc">请使用微信扫描或长按识别上方二维码支付对应金额，付款后保留截图以便核对</p>
           </div>
 
-          <!-- 藏家月卡 -->
-          <div class="rounded-2xl p-6 bg-gradient-to-b from-amberGold-400/15 to-ivory-100/80 dark:from-amberGold-400/15 dark:to-obsidian-850 border-2 border-amberGold-400 flex flex-col justify-between relative">
-            <span class="absolute -top-3 right-5 px-3 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amberGold-400 text-obsidian-950">MOST POPULAR</span>
-            <div>
-              <span class="text-xs font-mono text-amberGold-600 dark:text-amberGold-300">COLLECTOR</span>
-              <h4 class="font-serif text-xl font-bold mt-1">LUMIÈRE+ 藏家月卡</h4>
-              <p class="font-mono text-2xl font-bold my-4 text-amberGold-600 dark:text-amberGold-400">¥58 <span class="text-xs font-normal text-zinc-400">/ 月</span></p>
-              <ul class="space-y-2.5 text-xs text-zinc-700 dark:text-zinc-200 mb-6">
-                <li>✓ 畅读全站所有 VIP 会员专享特展</li>
-                <li>✓ 单篇买断专栏享 7 折藏家特惠</li>
-                <li>✓ 解锁 4K 无损原图壁纸下载</li>
-                <li>✓ 评论区专属金色藏家徽章</li>
-              </ul>
+          <!-- 单列垂直堆叠：2. 人工核对与添加微信获取解锁码模块 -->
+          <div class="w-full p-4 rounded-2xl bg-amberGold-400/10 border border-amberGold-400/35 text-center">
+            <p class="text-xs font-semibold text-amberGold-600 dark:text-amberGold-300 mb-1.5">
+              ✦ 扫码付款后，请添加策展客服微信获取专属解锁码
+            </p>
+            <div class="flex items-center justify-center gap-2 my-1.5">
+              <span class="text-xs text-zinc-600 dark:text-zinc-300">微信号：<strong class="font-mono text-sm text-ivory-900 dark:text-white select-all">zs-hot369</strong></span>
+              <button type="button" onclick="copyWechatId()" class="px-3 py-1 rounded-full bg-amberGold-400 text-obsidian-950 text-[11px] font-semibold hover:bg-amberGold-300 transition-colors shadow-sm">
+                一键复制微信号
+              </button>
             </div>
-            <button id="plan-btn-collector" onclick="selectMembershipPlan('collector')" class="w-full py-2.5 rounded-full text-xs font-semibold bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-colors shadow-md">
-              立即开通藏家月卡 · ¥58
-            </button>
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
+              添加时请备注「专栏名称」或直接发送付款成功截图
+            </p>
           </div>
 
-          <!-- 赞助人年卡 -->
-          <div class="rounded-2xl p-6 bg-ivory-100/70 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 flex flex-col justify-between">
-            <div>
-              <span class="text-xs font-mono text-emerald-500">PATRON</span>
-              <h4 class="font-serif text-xl font-bold mt-1">Patron 年度赞助人</h4>
-              <p class="font-mono text-2xl font-bold my-4">¥498 <span class="text-xs font-normal text-zinc-400">/ 年</span></p>
-              <ul class="space-y-2.5 text-xs text-zinc-600 dark:text-zinc-300 mb-6">
-                <li>✓ 全站所有付费专栏 & VIP 100% 零门槛畅读</li>
-                <li>✓ 获赠季度限量艺术微喷明信片礼盒</li>
-                <li>✓ 线下摄影沙龙与展览开幕优先席位</li>
-                <li>✓ 专属年度赞助人铭牌致谢</li>
-              </ul>
-            </div>
-            <button id="plan-btn-patron" onclick="selectMembershipPlan('patron')" class="w-full py-2.5 rounded-full text-xs font-semibold bg-ivory-900 dark:bg-white text-ivory-50 dark:text-obsidian-950 hover:opacity-90 transition-opacity">
-              升级赞助人年卡 · ¥498
+          <!-- 单列垂直堆叠：3. 付款确认与输入解锁码验证区 -->
+          <div class="w-full space-y-3 pt-3 border-t border-ivory-200 dark:border-white/10">
+            <label class="flex items-center justify-center gap-2 cursor-pointer select-none py-1">
+              <input id="checkout-paid-checkbox" type="checkbox" onchange="handleUnlockCodeInput()"
+                class="w-4 h-4 rounded accent-amberGold-400 cursor-pointer" />
+              <span class="text-xs font-medium text-zinc-700 dark:text-zinc-200">我已完成扫码付款，并已向客服获取解锁码</span>
+            </label>
+
+            <input id="checkout-unlock-code" type="text" oninput="handleUnlockCodeInput()" placeholder="在此输入客服发放的解锁码（如 LUM-9821A）"
+              class="w-full px-4 py-2.5 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-300 dark:border-white/15 font-mono text-xs text-center uppercase tracking-widest focus:outline-none focus:border-amberGold-400" />
+
+            <button id="checkout-confirm-btn" type="button" disabled onclick="confirmCheckoutPayment()"
+              class="w-full py-3 rounded-full font-semibold text-xs bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed transition-all">
+              请先勾选「我已完成扫码付款」
             </button>
           </div>
         </div>
