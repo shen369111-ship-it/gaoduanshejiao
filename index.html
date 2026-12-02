@@ -1725,9 +1725,13 @@
         if (qrImg) {
           qrImg.src = 'https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0486.jpeg';
           qrImg.alt = '支付宝收款码';
+          qrImg.onerror = function () {
+            this.onerror = null;
+            this.src = 'https://placehold.co/320x320/f0f9ff/0284c7?text=Alipay+QR';
+          };
         }
         if (qrBadge) {
-          qrBadge.textContent = '支付宝收款';
+          qrBadge.textContent = '支付宝收款 · 实名';
           qrBadge.className = 'pointer-events-none absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500 text-white shadow';
         }
       }
