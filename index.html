@@ -120,18 +120,14 @@
 
   <!-- 全局 Toast 通知容器 (替代 alert) -->
   <div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-2.5 pointer-events-none"></div>
-        <div class="order-info">
-            <span id="orderIdText">ORDER-99214</span>
-            <button class="copy-btn" onclick="copyOrder()">复制单号</button>
-        </div>
-        <div class="pay-qr-placeholder">
-            <!-- 已替换为您自己的微信收款码直链 -->
-            <img src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信收款码" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">
-        </div>
-        <div class="unlock-input-group">
-            <input type="text" class="unlock-input" id="unlockCodeInput" placeholder="输入解锁码">
-            <button class="unlock-submit" onclick="verifyCode()">确认</button>
-        </div>
+
+  <!-- 顶部导航栏 (Sticky Header) -->
+  <header class="sticky top-0 z-40 border-b border-ivory-200/80 dark:border-white/10 bg-ivory-50/85 dark:bg-obsidian-950/85 backdrop-blur-xl transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- 左侧：杂志品牌标识与主导航 -->
+      <div class="flex items-center gap-6 lg:gap-10">
+        <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2.5 group">
+          <span class="w-2.5 h-2.5 rounded-full bg-amberGold-400 group-hover:scale-125 transition-transform"></span>
           <div>
             <span class="font-serif text-xl sm:text-2xl font-bold tracking-widest uppercase block leading-none">LUMIÈRE</span>
             <span class="text-[9px] font-mono tracking-[0.25em] uppercase text-zinc-500 dark:text-zinc-400 block mt-0.5">Visual Journal</span>
@@ -387,17 +383,13 @@
       </div>
 
       <!-- 模拟扫码 / 确认区域 -->
-      <div class="flex items-center justify-between p-3.5 rounded-2xl bg-ivory-100/70 dark:bg-obsidian-950 border border-ivory-200 dark:border-white/5 mb-6">
-        <div class="flex items-center gap-3">
-          <!-- 真实微信收款码展示 -->
-          <div class="w-16 h-16 rounded-lg bg-white p-1 shrink-0 flex items-center justify-center overflow-hidden border border-ivory-200">
-            <img src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信收款码" class="w-full h-full object-contain" />
-          </div>
-          <div class="text-xs">
-            <p class="font-medium">即时艺术数字交付</p>
-            <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5">请使用微信扫描左侧二维码支付</p>
-          </div>
+      <div class="flex flex-col items-center justify-center p-4 rounded-2xl bg-ivory-100/70 dark:bg-obsidian-950 border border-ivory-200 dark:border-white/5 mb-6 text-center">
+        <!-- 真实收款码展示（放大尺寸方便手机直接长按或扫码，随支付方式动态切换） -->
+        <div class="w-48 h-48 rounded-xl bg-white p-2 mb-3 flex items-center justify-center overflow-hidden border border-ivory-200 shadow-sm">
+          <img id="checkout-qr-img" src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="收款码" class="w-full h-full object-contain" />
         </div>
+        <p class="text-xs font-medium" id="checkout-qr-title">即时艺术数字交付</p>
+        <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5" id="checkout-qr-desc">请使用微信扫描或长按识别上方二维码支付</p>
       </div>
 
       <button onclick="confirmCheckoutPayment()" class="w-full py-3.5 rounded-full font-medium text-sm bg-ivory-900 dark:bg-amberGold-400 text-ivory-50 dark:text-obsidian-950 hover:opacity-95 transition-all shadow-lg flex items-center justify-center gap-2">
@@ -1827,41 +1819,21 @@
           btn.className = 'pay-method-btn flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium transition-all';
         }
       });
-    }
 
-    function closeCheckoutModal() {
-      document.getElementById('checkout-modal').classList.add('hidden');
-      pendingCheckout = null;
-    }
-
-    function confirmCheckoutPayment() {
-      if (!pendingCheckout) return;
-
-      if (pendingCheckout.type === 'ppv') {
-        if (!appState.unlockedIds.includes(pendingCheckout.artId)) {
-          appState.unlockedIds.push(pendingCheckout.artId);
+      // 动态切换对应支付方式的收款码图片与提示
+      const qrImg = document.getElementById('checkout-qr-img');
+      const qrDesc = document.getElementById('checkout-qr-desc');
+      if (qrImg && qrDesc) {
+        if (method === 'alipay') {
+          qrImg.src = 'https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0486.jpeg';
+          qrDesc.textContent = '请使用支付宝扫描或长按识别上方二维码支付';
+        } else if (method === 'wechat') {
+          qrImg.src = 'https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg';
+          qrDesc.textContent = '请使用微信扫描或长按识别上方二维码支付';
+        } else {
+          qrImg.src = 'https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg';
+          qrDesc.textContent = '支持 Apple Pay 快捷验证或扫码完成支付';
         }
-        appState.creatorEarnings.ppvSales += pendingCheckout.price;
-        saveState();
-        closeCheckoutModal();
-        renderHero();
-        renderGallery();
-        if (currentLightboxArtId === pendingCheckout.artId) {
-          renderLightboxContent(pendingCheckout.artId);
-        }
-        showToast('支付成功！已为您永久解锁完整策展图文与 4K 原图', 'emerald');
-      } else if (pendingCheckout.type === 'plan') {
-        appState.userTier = pendingCheckout.planId;
-        appState.creatorEarnings.subscriptionShare += +(pendingCheckout.price * 0.8).toFixed(2);
-        saveState();
-        updateUserTierUI();
-        closeCheckoutModal();
-        renderHero();
-        renderGallery();
-        if (currentLightboxArtId) {
-          renderLightboxContent(currentLightboxArtId);
-        }
-        showToast('尊享会员已激活！全站专享特展已为您自动解锁', 'emerald');
       }
     }
 
@@ -2121,3 +2093,4 @@
   </script>
 </body>
 </html>
+     
