@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMIÈRE - 极简艺术杂志</title>
+<style>
+:root {
+  --bg-color: #FAFAFA;
+  --text-color: #1A1A1A;
+  --accent-color: #E6C687;
+  --border-color: #E5E5E5;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --blur-bg: rgba(255, 255, 255, 0.85);
+}
+
+.dark-theme {
+  --bg-color: #121212;
+  --text-color: #EDEDED;
+  --accent-color: #D4AF37;
+  --border-color: #333333;
+  --blur-bg: rgba(18, 18, 18, 0.85);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: var(--font-linear);
+  line-height: 1.6;
+  padding: 2rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 3rem;
+}
+
+h1 {
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.theme-toggle, .identity-switch {
+  background: none;
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 3rem;
+}
+
+.post-card {
+  border: 1px solid var(--border-color);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.post-img {
+  width: 100%;
+  height: 200px;
+  background-color: #EEE;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.post-img.locked::after {
+  content: "🔒 会员专享";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--blur-bg);
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  backdrop-filter: blur(5px);
+}
+
+.post-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.post-excerpt {
+  font-size: 0.95rem;
+  color: #666;
+  margin-bottom: 2rem;
+  flex-grow: 1;
+}
+
+.pay-wall-notice {
+  font-size: 0.85rem;
+  color: var(--accent-color);
+  margin-bottom: 1rem;
+  font-weight: bold;
+}
+
+.btn-unlock {
+  background-color: var(--text-color);
+  color: var(--bg-color);
+  border: none;
+  padding: 0.75rem;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* 模态框样式 */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--blur-bg);
+  backdrop-filter: blur(10px);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  padding: 2.5rem;
+  width: 90%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.modal h2 {
+  font-family: var(--font-serif);
+  margin-bottom: 1rem;
+}
+
+.order-info {
+  background: #EEE;
+  padding: 0.5rem;
+  font-family: monospace;
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.copy-btn {
+  background: var(--text-color);
+  color: var(--bg-color);
+  border: none;
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.pay-qr-placeholder {
+  width: 150px;
+  height: 150px;
+  border: 1px dashed var(--border-color);
+  margin: 0 auto 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #888;
+  font-size: 0.8rem;
+}
+
+.unlock-input-group {
+  margin-top: 1.5rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.unlock-input {
+  flex-grow: 1;
+  padding: 0.5rem;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-color);
+}
+
+.unlock-submit {
+  padding: 0.5rem 1rem;
+  background: var(--accent-color);
+  border: none;
+  cursor: pointer;
+}
+
+.close-modal {
+  margin-top: 1.5rem;
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>LUMIÈRE</h1>
+  <div>
+    <button class="identity-switch" onclick="switchIdentity()">身份：普通访客</button>
+    <button class="theme-toggle" onclick="toggleTheme()">切换主题</button>
+  </div>
+</header>
+
+<main class="post-grid">
+  <!-- 免费文章 -->
+  <article class="post-card">
+    <div class="post-img"></div>
+    <h2 class="post-title">光影的静寂</h2>
+    <p class="post-excerpt">探索极简空间中的自然光线流动，捕捉瞬间的永恒。</p>
+    <button class="btn-unlock" onclick="readFree()">阅读全文</button>
+  </article>
+
+  <!-- 付费文章 -->
+  <article class="post-card" id="post-2">
+    <div class="post-img locked"></div>
+    <h2 class="post-title">深度视界：未公开的影调</h2>
+    <p class="post-excerpt">包含独家RAW格式预设与详细布光解析……</p>
+    <div class="pay-wall-notice">¥18.00 / 需解锁</div>
+    <button class="btn-unlock" onclick="openPayModal('post-2', 18)">立即解锁</button>
+  </article>
+</main>
+
+<div class="modal" id="payModal">
+  <div class="modal-content">
+    <h2>支持创作者</h2>
+    <p>请扫描下方二维码完成支付，并备注订单号。</p>
+    <div class="order-info">
+      <span id="orderIdText">ORDER-99214</span>
+      <button class="copy-btn" onclick="copyOrder()">复制单号</button>
+    </div>
+    <div class="pay-qr-placeholder">
+      [此处替换您的微信/支付宝收款码]
+    </div>
+    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+    <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">已有解锁码？直接输入：</p>
+    <div class="unlock-input-group">
+      <input type="text" class="unlock-input" id="unlockCodeInput" placeholder="输入解锁码">
+      <button class="unlock-submit" onclick="verifyCode()">验证</button>
+    </div>
+    <button class="close-modal" onclick="closePayModal()">关闭窗口</button>
+  </div>
+</div>
+
+<script>
+let currentUnlockedPost = null;
+
+function toggleTheme() {
+  document.body.classList.toggle('dark-theme');
+}
+
+function switchIdentity() {
+  alert("已切换：LUMIÈRE+ 会员（全站已免密解锁）");
+  document.querySelectorAll('.post-img').forEach(el => el.classList.remove('locked'));
+  document.querySelectorAll('.pay-wall-notice').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.btn-unlock').forEach(el => el.innerText = '阅读全文');
+}
+
+function openPayModal(postId, amount) {
+  currentUnlockedPost = postId;
+  const orderId = 'ORD-' + Math.floor(Math.random() * 899999 + 100000);
+  document.getElementById('orderIdText').innerText = orderId;
+  document.getElementById('payModal').style.display = 'flex';
+}
+
+function closePayModal() {
+  document.getElementById('payModal').style.display = 'none';
+}
+
+function copyOrder() {
+  const text = document.getElementById('orderIdText').innerText;
+  navigator.clipboard.writeText(text);
+  alert('订单号已复制：' + text);
+}
+
+function verifyCode() {
+  const code = document.getElementById('unlockCodeInput').value;
+  if (code.trim() !== "") {
+    localStorage.setItem(currentUnlockedPost + '_unlocked', 'true');
+    alert('解锁成功！内容已永久保存在您的浏览器。');
+    closePayModal();
+    // 实际项目中应触发页面重载或DOM更新
+  } else {
+    alert('请输入有效的解锁码。');
+  }
+}
+
+function readFree() {
+  alert('正在进入阅读模式...');
+}
+</script>
+</body>
+</html>
