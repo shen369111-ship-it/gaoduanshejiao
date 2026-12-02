@@ -369,18 +369,15 @@
 
         <!-- 付款确认与输入解锁码验证区 -->
         <div class="space-y-3 pt-2 border-t border-ivory-200 dark:border-white/10">
-          <!-- 步骤1：勾选确认已付款 -->
           <label class="flex items-center justify-center gap-2 cursor-pointer select-none py-1">
             <input id="checkout-paid-checkbox" type="checkbox" onchange="handleUnlockCodeInput()"
               class="w-4 h-4 rounded accent-amberGold-400 cursor-pointer" />
             <span class="text-xs font-medium text-zinc-700 dark:text-zinc-200">我已完成扫码付款，并已向客服获取解锁码</span>
           </label>
 
-          <!-- 步骤2：输入解锁码 -->
           <input id="checkout-unlock-code" type="text" oninput="handleUnlockCodeInput()" placeholder="在此输入客服发放的解锁码（如 LUM-9821A）"
             class="w-full px-4 py-2.5 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-300 dark:border-white/15 font-mono text-xs text-center uppercase tracking-widest focus:outline-none focus:border-amberGold-400" />
 
-          <!-- 步骤3：完成支付按钮 -->
           <button id="checkout-confirm-btn" type="button" disabled onclick="confirmCheckoutPayment()"
             class="w-full py-3 rounded-full font-semibold text-xs bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed transition-all">
             请先勾选「我已完成扫码付款」
