@@ -343,10 +343,30 @@
         </div>
 
         <!-- 静态收款码展示 -->
-        <div id="checkout-qr-box" class="flex flex-col items-center justify-center p-4 rounded-2xl bg-emerald-500/5 dark:bg-obsidian-950 border border-emerald-500/30 mb-4 text-center transition-colors">
-          <div class="relative w-44 h-44 rounded-xl bg-white p-2 mb-2.5 flex items-center justify-center overflow-hidden border border-ivory-200 shadow-sm">
-            <img id="checkout-qr-img" src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信收款码" class="w-full h-full object-contain" />
+        <div id="checkout-qr-box" class="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-emerald-500/5 dark:bg-obsidian-950 border border-emerald-500/30 mb-4 text-center transition-all">
+          <div class="w-full flex items-center justify-between text-[10px] font-mono text-zinc-500 dark:text-zinc-400 mb-3 px-1">
+            <span id="checkout-merchant-tag" class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>LUMIÈRE 官方直收 · 实名核验</span>
+            </span>
+            <span id="checkout-order-tag" class="text-amberGold-600 dark:text-amberGold-300">安全码校验</span>
           </div>
+
+          <div class="relative w-48 h-48 rounded-2xl bg-white p-3 mb-3 flex items-center justify-center overflow-hidden border border-ivory-200 shadow-md">
+            <!-- 四角极简策展定位线 -->
+            <span class="pointer-events-none absolute top-1.5 left-1.5 w-3.5 h-3.5 border-t-2 border-l-2 border-amberGold-500 rounded-tl-sm"></span>
+            <span class="pointer-events-none absolute top-1.5 right-1.5 w-3.5 h-3.5 border-t-2 border-r-2 border-amberGold-500 rounded-tr-sm"></span>
+            <span class="pointer-events-none absolute bottom-1.5 left-1.5 w-3.5 h-3.5 border-b-2 border-l-2 border-amberGold-500 rounded-bl-sm"></span>
+            <span class="pointer-events-none absolute bottom-1.5 right-1.5 w-3.5 h-3.5 border-b-2 border-r-2 border-amberGold-500 rounded-br-sm"></span>
+            <img id="checkout-qr-img" src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="微信收款码" class="w-full h-full object-contain rounded-lg" />
+            <span id="checkout-qr-badge" class="pointer-events-none absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500 text-white shadow">
+              微信收款
+            </span>
+          </div>
+
+          <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" id="checkout-qr-title">微信扫码 / 长按识别付款</p>
+          <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5 leading-relaxed" id="checkout-qr-desc">请使用微信扫描或长按识别上方二维码支付对应金额，付款后保留截图以便核对</p>
+        </div>
           <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" id="checkout-qr-title">微信扫码 / 长按识别付款</p>
           <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5" id="checkout-qr-desc">请使用微信扫描或长按识别上方二维码支付对应金额</p>
         </div>
@@ -1665,29 +1685,51 @@
       const qrTitle = document.getElementById('checkout-qr-title');
       const qrDesc = document.getElementById('checkout-qr-desc');
       const qrImg = document.getElementById('checkout-qr-img');
+      const qrBadge = document.getElementById('checkout-qr-badge');
+      const merchantTag = document.getElementById('checkout-merchant-tag');
 
       if (!wechatBtn || !alipayBtn) return;
 
       if (method === 'wechat') {
         wechatBtn.className = 'pay-method-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all shadow-sm';
         alipayBtn.className = 'pay-method-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium text-zinc-600 dark:text-zinc-300 transition-all';
-        if (qrBox) qrBox.className = 'flex flex-col items-center justify-center p-4 rounded-2xl bg-emerald-500/5 dark:bg-obsidian-950 border border-emerald-500/30 mb-4 text-center transition-colors';
+        if (qrBox) qrBox.className = 'flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-emerald-500/5 dark:bg-obsidian-950 border border-emerald-500/30 mb-4 text-center transition-all';
+        if (merchantTag) {
+          merchantTag.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>LUMIÈRE 官方直收 · 微信通道</span>`;
+        }
         if (qrTitle) {
           qrTitle.textContent = '微信扫码 / 长按识别付款';
           qrTitle.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400';
         }
-        if (qrDesc) qrDesc.textContent = '请使用微信扫描或长按识别上方二维码支付对应金额';
-        if (qrImg) qrImg.alt = '微信收款码';
+        if (qrDesc) qrDesc.textContent = '请使用微信扫描或长按识别上方二维码支付对应金额，付款后保留截图以便核对';
+        if (qrImg) {
+          qrImg.src = 'https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg';
+          qrImg.alt = '微信收款码';
+        }
+        if (qrBadge) {
+          qrBadge.textContent = '微信收款';
+          qrBadge.className = 'pointer-events-none absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500 text-white shadow';
+        }
       } else {
         alipayBtn.className = 'pay-method-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-sky-500 bg-sky-500/10 text-xs font-semibold text-sky-700 dark:text-sky-300 transition-all shadow-sm';
         wechatBtn.className = 'pay-method-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium text-zinc-600 dark:text-zinc-300 transition-all';
-        if (qrBox) qrBox.className = 'flex flex-col items-center justify-center p-4 rounded-2xl bg-sky-500/5 dark:bg-obsidian-950 border border-sky-500/30 mb-4 text-center transition-colors';
+        if (qrBox) qrBox.className = 'flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-sky-500/5 dark:bg-obsidian-950 border border-sky-500/30 mb-4 text-center transition-all';
+        if (merchantTag) {
+          merchantTag.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span><span>LUMIÈRE 官方直收 · 支付宝通道</span>`;
+        }
         if (qrTitle) {
           qrTitle.textContent = '支付宝扫码 / 保存相册扫一扫付款';
           qrTitle.className = 'text-xs font-semibold text-sky-600 dark:text-sky-400';
         }
-        if (qrDesc) qrDesc.textContent = '请使用支付宝扫描或保存上方二维码后打开支付宝扫一扫付款';
-        if (qrImg) qrImg.alt = '支付宝收款码';
+        if (qrDesc) qrDesc.textContent = '请使用支付宝扫描或保存上方二维码后打开支付宝扫一扫付款，核对金额后提交';
+        if (qrImg) {
+          qrImg.src = 'https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0486.jpeg';
+          qrImg.alt = '支付宝收款码';
+        }
+        if (qrBadge) {
+          qrBadge.textContent = '支付宝收款';
+          qrBadge.className = 'pointer-events-none absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500 text-white shadow';
+        }
       }
     }
 
