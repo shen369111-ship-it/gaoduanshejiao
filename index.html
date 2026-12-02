@@ -1,320 +1,2125 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LUMIÈRE - 极简艺术杂志</title>
-<style>
-:root {
-  --bg-color: #FAFAFA;
-  --text-color: #1A1A1A;
-  --accent-color: #E6C687;
-  --border-color: #E5E5E5;
-  --font-serif: "Playfair Display", Georgia, serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --blur-bg: rgba(255, 255, 255, 0.85);
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMIÈRE — 极简艺术杂志与视觉策展订阅平台</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display, Noto Serif SC, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
 
-.dark-theme {
-  --bg-color: #121212;
-  --text-color: #EDEDED;
-  --accent-color: #D4AF37;
-  --border-color: #333333;
-  --blur-bg: rgba(18, 18, 18, 0.85);
-}
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', '"Noto Serif SC"', 'Georgia', 'serif'],
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#09090B',
+              900: '#101014',
+              850: '#16161B',
+              800: '#1E1E24',
+              700: '#2A2A32',
+            },
+            ivory: {
+              50: '#FAF9F6',
+              100: '#F4F2EC',
+              200: '#E8E4DA',
+              300: '#D6D0C2',
+              800: '#2B2927',
+              900: '#181715',
+            },
+            amberGold: {
+              300: '#F5D076',
+              400: '#E6B84C',
+              500: '#D49E2A',
+              600: '#B07D16',
+            }
+          }
+        }
+      }
+    };
+  </script>
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  transition: background-color 0.3s, color 0.3s;
-}
+  <style>
+    /* 基础滚动条与质感定义 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.45);
+    }
 
-body {
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  font-family: var(--font-linear);
-  line-height: 1.6;
-  padding: 2rem;
-}
+    /* 瀑布流响应式列布局 */
+    .masonry-grid {
+      column-count: 1;
+      column-gap: 1.75rem;
+    }
+    @media (min-width: 640px) {
+      .masonry-grid {
+        column-count: 2;
+      }
+    }
+    @media (min-width: 1024px) {
+      .masonry-grid {
+        column-count: 3;
+      }
+    }
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 1.75rem;
+    }
 
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--border-color);
-  margin-bottom: 3rem;
-}
+    /* 付费墙正文渐隐效果 */
+    .paywall-fade-dark {
+      background: linear-gradient(to bottom, rgba(16, 16, 20, 0) 0%, rgba(16, 16, 20, 0.92) 65%, #101014 100%);
+    }
+    .paywall-fade-light {
+      background: linear-gradient(to bottom, rgba(250, 249, 246, 0) 0%, rgba(250, 249, 246, 0.92) 65%, #FAF9F6 100%);
+    }
 
-h1 {
-  font-family: var(--font-serif);
-  font-size: 2.5rem;
-  font-weight: 400;
-  letter-spacing: 2px;
-}
+    /* 优雅入场动画 */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
 
-.theme-toggle, .identity-switch {
-  background: none;
-  border: 1px solid var(--border-color);
-  color: var(--text-color);
-  padding: 0.5rem 1rem;
-  cursor: pointer;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-}
-
-.post-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 3rem;
-}
-
-.post-card {
-  border: 1px solid var(--border-color);
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-}
-
-.post-img {
-  width: 100%;
-  height: 200px;
-  background-color: #EEE;
-  margin-bottom: 1.5rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.post-img.locked::after {
-  content: "🔒 会员专享";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--blur-bg);
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
-  backdrop-filter: blur(5px);
-}
-
-.post-title {
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
-}
-
-.post-excerpt {
-  font-size: 0.95rem;
-  color: #666;
-  margin-bottom: 2rem;
-  flex-grow: 1;
-}
-
-.pay-wall-notice {
-  font-size: 0.85rem;
-  color: var(--accent-color);
-  margin-bottom: 1rem;
-  font-weight: bold;
-}
-
-.btn-unlock {
-  background-color: var(--text-color);
-  color: var(--bg-color);
-  border: none;
-  padding: 0.75rem;
-  cursor: pointer;
-  font-family: var(--font-sans);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-/* 模态框样式 */
-.modal {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--blur-bg);
-  backdrop-filter: blur(10px);
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-.modal-content {
-  background: var(--bg-color);
-  border: 1px solid var(--border-color);
-  padding: 2.5rem;
-  width: 90%;
-  max-width: 400px;
-  text-align: center;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-}
-
-.modal h2 {
-  font-family: var(--font-serif);
-  margin-bottom: 1rem;
-}
-
-.order-info {
-  background: #EEE;
-  padding: 0.5rem;
-  font-family: monospace;
-  margin-bottom: 1.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.copy-btn {
-  background: var(--text-color);
-  color: var(--bg-color);
-  border: none;
-  padding: 0.2rem 0.5rem;
-  cursor: pointer;
-  font-size: 0.8rem;
-}
-
-.pay-qr-placeholder {
-  width: 150px;
-  height: 150px;
-  border: 1px dashed var(--border-color);
-  margin: 0 auto 1.5rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: #888;
-  font-size: 0.8rem;
-}
-
-.unlock-input-group {
-  margin-top: 1.5rem;
-  display: flex;
-  gap: 0.5rem;
-}
-
-.unlock-input {
-  flex-grow: 1;
-  padding: 0.5rem;
-  border: 1px solid var(--border-color);
-  background: transparent;
-  color: var(--text-color);
-}
-
-.unlock-submit {
-  padding: 0.5rem 1rem;
-  background: var(--accent-color);
-  border: none;
-  cursor: pointer;
-}
-
-.close-modal {
-  margin-top: 1.5rem;
-  background: none;
-  border: none;
-  color: #888;
-  cursor: pointer;
-}
-</style>
+    /* 微妙纸张颗粒噪点叠加 */
+    .grain-overlay {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+  </style>
 </head>
-<body>
+<body class="bg-ivory-50 text-ivory-900 dark:bg-obsidian-950 dark:text-zinc-100 font-sans antialiased transition-colors duration-300 selection:bg-amberGold-400/30 selection:text-amberGold-300">
 
-<header>
-  <h1>LUMIÈRE</h1>
-  <div>
-    <button class="identity-switch" onclick="switchIdentity()">身份：普通访客</button>
-    <button class="theme-toggle" onclick="toggleTheme()">切换主题</button>
-  </div>
-</header>
+  <!-- 全局 Toast 通知容器 (替代 alert) -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-2.5 pointer-events-none"></div>
+        <div class="order-info">
+            <span id="orderIdText">ORDER-99214</span>
+            <button class="copy-btn" onclick="copyOrder()">复制单号</button>
+        </div>
+        <div class="pay-qr-placeholder">
+            <!-- 请将下方的 src 替换为您自己的收款码图片直链 -->
+            <img src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg" alt="收款码" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">
+        </div>
+        <div class="unlock-input-group">
+            <input type="text" class="unlock-input" id="unlockCodeInput" placeholder="输入解锁码">
+            <button class="unlock-submit" onclick="verifyCode()">确认</button>
+        </div>
+          <div>
+            <span class="font-serif text-xl sm:text-2xl font-bold tracking-widest uppercase block leading-none">LUMIÈRE</span>
+            <span class="text-[9px] font-mono tracking-[0.25em] uppercase text-zinc-500 dark:text-zinc-400 block mt-0.5">Visual Journal</span>
+          </div>
+        </a>
 
-<main class="post-grid">
-  <!-- 免费文章 -->
-  <article class="post-card">
-    <div class="post-img"></div>
-    <h2 class="post-title">光影的静寂</h2>
-    <p class="post-excerpt">探索极简空间中的自然光线流动，捕捉瞬间的永恒。</p>
-    <button class="btn-unlock" onclick="readFree()">阅读全文</button>
-  </article>
+        <!-- 主导航标签 -->
+        <nav class="hidden md:flex items-center gap-1 bg-ivory-100 dark:bg-obsidian-900 p-1 rounded-full border border-ivory-200 dark:border-white/10">
+          <button onclick="setMainView('gallery')" id="nav-gallery" class="px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-white dark:bg-obsidian-800 text-ivory-900 dark:text-white shadow-sm">
+            策展画廊
+          </button>
+          <button onclick="setMainView('paid')" id="nav-paid" class="px-4 py-1.5 rounded-full text-xs font-medium transition-all text-zinc-600 dark:text-zinc-400 hover:text-ivory-900 dark:hover:text-white flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amberGold-400"></span>
+            付费专栏精选
+          </button>
+          <button onclick="openMembershipModal()" class="px-4 py-1.5 rounded-full text-xs font-medium text-amberGold-600 dark:text-amberGold-400 hover:bg-amberGold-400/10 transition-all flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+            LUMIÈRE+ 会员
+          </button>
+        </nav>
+      </div>
 
-  <!-- 付费文章 -->
-  <article class="post-card" id="post-2">
-    <div class="post-img locked"></div>
-    <h2 class="post-title">深度视界：未公开的影调</h2>
-    <p class="post-excerpt">包含独家RAW格式预设与详细布光解析……</p>
-    <div class="pay-wall-notice">¥18.00 / 需解锁</div>
-    <button class="btn-unlock" onclick="openPayModal('post-2', 18)">立即解锁</button>
-  </article>
-</main>
+      <!-- 中间：极简搜索框 -->
+      <div class="hidden lg:flex items-center flex-1 max-w-xs mx-4">
+        <div class="relative w-full">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="search-input" type="text" placeholder="搜索摄影师、建筑、胶片或专栏..." oninput="handleSearch(this.value)"
+            class="w-full pl-10 pr-4 py-1.5 text-xs rounded-full bg-ivory-100/80 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/10 focus:outline-none focus:border-amberGold-400 transition-colors placeholder:text-zinc-400" />
+        </div>
+      </div>
 
-<div class="modal" id="payModal">
-  <div class="modal-content">
-    <h2>支持创作者</h2>
-    <p>请扫描下方二维码完成支付，并备注订单号。</p>
-    <div class="order-info">
-      <span id="orderIdText">ORDER-99214</span>
-      <button class="copy-btn" onclick="copyOrder()">复制单号</button>
+      <!-- 右侧：身份测试切换器、主题切换、创作者中心与发布 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 体验身份一键切换器（方便演示付费前后变化） -->
+        <div class="relative">
+          <button onclick="cycleUserTier()" title="点击一键切换访客 / 藏家月卡 / 赞助人年卡身份，测试全站付费墙效果"
+            class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer select-none bg-ivory-100 dark:bg-obsidian-900 border-ivory-300 dark:border-white/15 hover:border-amberGold-400">
+            <span id="user-tier-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+            <span id="user-tier-label" class="font-mono text-[11px]">普通访客</span>
+            <svg class="w-3 h-3 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
+          </button>
+        </div>
+
+        <!-- 主题切换按钮 -->
+        <button onclick="toggleTheme()" aria-label="切换明暗主题"
+          class="p-2 rounded-full bg-ivory-100 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300 hover:border-amberGold-400 transition-colors">
+          <!-- Sun icon (Dark mode visible) -->
+          <svg class="w-4 h-4 hidden dark:block text-amberGold-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <!-- Moon icon (Light mode visible) -->
+          <svg class="w-4 h-4 block dark:hidden text-ivory-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
+        <!-- 创作者收益中心入口 -->
+        <button onclick="openCreatorDrawer('self')" title="创作者中心与收益看板"
+          class="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-ivory-100 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/10 hover:border-amberGold-400 transition-all">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="林知夏" class="w-6 h-6 rounded-full object-cover" />
+          <span class="text-xs font-medium">工作室</span>
+        </button>
+
+        <!-- + 发布作品按钮 -->
+        <button onclick="openPublishModal()"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-ivory-900 dark:bg-amberGold-400 text-ivory-50 dark:text-obsidian-950 hover:opacity-90 transition-all shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/></svg>
+          <span>发布作品</span>
+        </button>
+      </div>
     </div>
-    <div class="pay-qr-placeholder">
-     <div class="pay-qr-placeholder"><img src="https://raw.githubusercontent.com/shen369111-ship-it/gaoduanshejiao/refs/heads/main/IMG_0485.jpeg"></div>
-    <div class="unlock-input-group">
-      <input type="text" class="unlock-input" id="unlockCodeInput" placeholder="输入解锁码">
-      <button class="unlock-submit" onclick="verifyCode()">验证</button>
+
+    <!-- 移动端次级导航条 -->
+    <div class="flex md:hidden items-center justify-between px-4 py-2 border-t border-ivory-200/70 dark:border-white/5 text-xs overflow-x-auto gap-3">
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="setMainView('gallery')" class="px-3 py-1 rounded-full bg-ivory-200/70 dark:bg-obsidian-800 font-medium">画廊</button>
+        <button onclick="setMainView('paid')" class="px-3 py-1 rounded-full text-zinc-500 dark:text-zinc-400">付费专栏</button>
+        <button onclick="openMembershipModal()" class="px-3 py-1 rounded-full text-amberGold-500 font-medium">LUMIÈRE+</button>
+      </div>
+      <button onclick="openCreatorDrawer('self')" class="text-xs text-zinc-500 dark:text-zinc-400 underline shrink-0">创作者收益看板</button>
     </div>
-    <button class="close-modal" onclick="closePayModal()">关闭窗口</button>
+  </header>
+
+  <!-- 主体内容容器 -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-24">
+
+    <!-- 顶部特展轮播区 (Hero Exhibition) -->
+    <section class="relative rounded-3xl overflow-hidden border border-ivory-200 dark:border-white/10 bg-obsidian-900 text-white shadow-2xl mb-10 sm:mb-14">
+      <div id="hero-slides" class="relative h-[420px] sm:h-[480px] lg:h-[520px] w-full">
+        <!-- 动态渲染当前特展幻灯片 -->
+      </div>
+
+      <!-- 轮播控制器 -->
+      <div class="absolute bottom-6 right-6 sm:bottom-8 sm:right-10 z-20 flex items-center gap-3">
+        <div id="hero-indicators" class="flex items-center gap-2 mr-2"></div>
+        <button onclick="prevHeroSlide()" aria-label="上一特展" class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button onclick="nextHeroSlide()" aria-label="下一特展" class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 商业模式状态提示横幅（可折叠或引导升级） -->
+    <section id="promo-banner" class="mb-8 rounded-2xl p-4 sm:px-6 sm:py-4 border border-amberGold-400/30 bg-gradient-to-r from-amberGold-400/10 via-amberGold-400/5 to-transparent flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amberGold-400/20 text-amberGold-500 dark:text-amberGold-300 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+        </div>
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-ivory-900 dark:text-zinc-100">
+            <span id="banner-title">探索 LUMIÈRE+ 艺术藏家计划：解锁全站深度摄影手记与建筑私享档案</span>
+          </p>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5" id="banner-desc">
+            支持创作者独立出版，单篇专栏低至 ¥12 起，或成为 LUMIÈRE+ 会员畅读全站 VIP 特展。
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+        <button onclick="openMembershipModal()" class="px-4 py-2 rounded-full text-xs font-medium bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-colors shadow-sm">
+          查看会员权益
+        </button>
+      </div>
+    </section>
+
+    <!-- 多维策展筛选与排序栏 -->
+    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 mb-8 border-b border-ivory-200 dark:border-white/10">
+      <!-- 分类与付费筛选胶囊 -->
+      <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <!-- JS 动态渲染分类按钮 -->
+      </div>
+
+      <!-- 排序与视图筛选 -->
+      <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400 font-mono" id="gallery-count">共 9 件策展作品</span>
+        <div class="flex items-center gap-1.5 bg-ivory-100 dark:bg-obsidian-900 p-1 rounded-xl border border-ivory-200 dark:border-white/10">
+          <button onclick="setSort('latest')" id="sort-latest" class="px-3 py-1 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-800 shadow-sm transition-all">最新策展</button>
+          <button onclick="setSort('popular')" id="sort-popular" class="px-3 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-ivory-900 dark:hover:text-white transition-all">热度最高</button>
+          <button onclick="setSort('likes')" id="sort-likes" class="px-3 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-ivory-900 dark:hover:text-white transition-all">点赞最多</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 瀑布流图文画廊 -->
+    <section id="masonry-gallery" class="masonry-grid">
+      <!-- JS 动态渲染艺术卡片 -->
+    </section>
+
+    <!-- 空状态提示 -->
+    <div id="empty-state" class="hidden py-24 text-center">
+      <p class="font-serif text-2xl text-zinc-400 mb-2">未找到符合条件的策展作品</p>
+      <p class="text-xs text-zinc-500 mb-6">尝试切换其他分类或清空搜索关键词</p>
+      <button onclick="resetFilters()" class="px-5 py-2 rounded-full text-xs font-medium border border-ivory-300 dark:border-white/15 hover:border-amberGold-400 transition-colors">
+        重置全部筛选
+      </button>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="border-t border-ivory-200 dark:border-white/10 py-12 bg-ivory-100/50 dark:bg-obsidian-900/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-zinc-500 dark:text-zinc-400">
+      <div class="flex items-center gap-3">
+        <span class="font-serif text-base font-bold tracking-widest text-ivory-900 dark:text-white">LUMIÈRE</span>
+        <span>·</span>
+        <span>独立视觉艺术杂志与创作者订阅平台</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <button onclick="openMembershipModal()" class="hover:text-amberGold-400 transition-colors">LUMIÈRE+ 藏家计划</button>
+        <button onclick="openPublishModal()" class="hover:text-amberGold-400 transition-colors">创作者入驻与分成</button>
+        <span class="font-mono">© 2026 LUMIÈRE CURATION</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 1. 沉浸式灯箱与付费墙模态框 (Lightbox & Paywall Modal)                 -->
+  <!-- ===================================================================== -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xl overflow-y-auto">
+    <div class="min-h-screen px-2 sm:px-6 py-6 sm:py-10 flex items-center justify-center">
+      <div class="relative w-full max-w-5xl rounded-3xl overflow-hidden bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 shadow-2xl animate-fade-up">
+        
+        <!-- 顶部关闭与工具条 -->
+        <div class="sticky top-0 z-30 flex items-center justify-between px-5 sm:px-8 py-4 bg-ivory-50/90 dark:bg-obsidian-900/90 backdrop-blur-md border-b border-ivory-200 dark:border-white/10">
+          <div class="flex items-center gap-3">
+            <span id="lb-category-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-ivory-200/80 dark:bg-white/10">建筑空间</span>
+            <span id="lb-access-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-ivory-200/70 dark:bg-white/10 flex items-center justify-center hover:bg-amberGold-400 hover:text-obsidian-950 transition-colors" aria-label="关闭灯箱">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 灯箱主内容区 -->
+        <div id="lightbox-body" class="p-5 sm:p-8 lg:p-10">
+          <!-- JS 动态渲染大图、付费墙逻辑、正文、打赏与评论 -->
+        </div>
+      </div>
+    </div>
   </div>
-</div>
 
-<script>
-let currentUnlockedPost = null;
+  <!-- ===================================================================== -->
+  <!-- 2. 收银台支付弹窗 (Checkout Modal)                                      -->
+  <!-- ===================================================================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-[70] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-8 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <span class="text-[10px] font-mono tracking-widest uppercase text-amberGold-500 dark:text-amberGold-400">LUMIÈRE SECURE CHECKOUT</span>
+          <h3 class="font-serif text-xl font-bold mt-0.5" id="checkout-title">解锁策展专栏</h3>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-ivory-200/70 dark:bg-white/10 flex items-center justify-center hover:opacity-80">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
 
-function toggleTheme() {
-  document.body.classList.toggle('dark-theme');
-}
+      <!-- 订单详情卡片 -->
+      <div class="rounded-2xl p-4 bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 mb-6">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">购买项目</p>
+            <p class="text-sm font-medium mt-0.5" id="checkout-item-name">《光影的几何诗学：安藤忠雄光之教堂未公开手稿》</p>
+          </div>
+          <span class="font-mono text-lg font-semibold text-amberGold-600 dark:text-amberGold-400" id="checkout-price">¥18.00</span>
+        </div>
+        <div id="checkout-discount-note" class="hidden mt-2 pt-2 border-t border-ivory-200 dark:border-white/10 text-[11px] text-emerald-500 flex items-center justify-between">
+          <span>LUMIÈRE+ 藏家月卡 7 折特惠已应用</span>
+          <span class="font-mono" id="checkout-saved-amount">-¥5.40</span>
+        </div>
+      </div>
 
-function switchIdentity() {
-  alert("已切换：LUMIÈRE+ 会员（全站已免密解锁）");
-  document.querySelectorAll('.post-img').forEach(el => el.classList.remove('locked'));
-  document.querySelectorAll('.pay-wall-notice').forEach(el => el.style.display = 'none');
-  document.querySelectorAll('.btn-unlock').forEach(el => el.innerText = '阅读全文');
-}
+      <!-- 支付方式选择 -->
+      <div class="mb-6">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2.5">选择支付方式</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" onclick="selectPayMethod('wechat')" id="pay-wechat" class="pay-method-btn flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border-2 border-amberGold-400 bg-amberGold-400/10 text-xs font-medium transition-all">
+            <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] font-bold">微</span>
+            <span>微信支付</span>
+          </button>
+          <button type="button" onclick="selectPayMethod('alipay')" id="pay-alipay" class="pay-method-btn flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium transition-all">
+            <span class="w-6 h-6 rounded-full bg-sky-500 text-white flex items-center justify-center text-[11px] font-bold">支</span>
+            <span>支付宝</span>
+          </button>
+          <button type="button" onclick="selectPayMethod('apple')" id="pay-apple" class="pay-method-btn flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium transition-all">
+            <span class="w-6 h-6 rounded-full bg-zinc-800 text-white flex items-center justify-center text-[11px] font-bold"></span>
+            <span>Apple Pay</span>
+          </button>
+        </div>
+      </div>
 
-function openPayModal(postId, amount) {
-  currentUnlockedPost = postId;
-  const orderId = 'ORD-' + Math.floor(Math.random() * 899999 + 100000);
-  document.getElementById('orderIdText').innerText = orderId;
-  document.getElementById('payModal').style.display = 'flex';
-}
+      <!-- 模拟扫码 / 确认区域 -->
+      <div class="flex items-center justify-between p-3.5 rounded-2xl bg-ivory-100/70 dark:bg-obsidian-950 border border-ivory-200 dark:border-white/5 mb-6">
+        <div class="flex items-center gap-3">
+          <!-- 极简艺术二维码 SVG -->
+          <div class="w-12 h-12 rounded-lg bg-white p-1.5 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 36 36" class="w-full h-full text-obsidian-950" fill="currentColor">
+              <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-24h4v4h-4V4zm0 8h4v4h-4v-4zm-8 4h4v4H8v-4zm12 0h4v4h-4v-4zm8 0h4v4h-4v-4zm-12 4h4v4h-4v-4zm8 4h4v4h-4v-4zm-8 4h4v4h-4v-4zm12 0h4v4h-4v-4z"/>
+            </svg>
+          </div>
+          <div class="text-xs">
+            <p class="font-medium">即时艺术数字交付</p>
+            <p class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5">支付后永久解锁高清原图与全文</p>
+          </div>
+        </div>
+      </div>
 
-function closePayModal() {
-  document.getElementById('payModal').style.display = 'none';
-}
+      <button onclick="confirmCheckoutPayment()" class="w-full py-3.5 rounded-full font-medium text-sm bg-ivory-900 dark:bg-amberGold-400 text-ivory-50 dark:text-obsidian-950 hover:opacity-95 transition-all shadow-lg flex items-center justify-center gap-2">
+        <span>确认支付并立即解锁</span>
+        <span class="font-mono" id="checkout-btn-price">¥18.00</span>
+      </button>
+    </div>
+  </div>
 
-function copyOrder() {
-  const text = document.getElementById('orderIdText').innerText;
-  navigator.clipboard.writeText(text);
-  alert('订单号已复制：' + text);
-}
+  <!-- ===================================================================== -->
+  <!-- 3. 创作者打赏弹窗 (Tip Jar Modal)                                       -->
+  <!-- ===================================================================== -->
+  <div id="tip-modal" class="fixed inset-0 z-[70] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-8 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <img id="tip-author-avatar" src="" alt="" class="w-11 h-11 rounded-full object-cover border border-amberGold-400/50" />
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-amberGold-500">SUPPORT CREATOR</span>
+            <h3 class="font-serif text-lg font-bold" id="tip-author-name">赞赏创作者</h3>
+          </div>
+        </div>
+        <button onclick="closeTipModal()" class="w-8 h-8 rounded-full bg-ivory-200/70 dark:bg-white/10 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
 
-function verifyCode() {
-  const code = document.getElementById('unlockCodeInput').value;
-  if (code.trim() !== "") {
-    localStorage.setItem(currentUnlockedPost + '_unlocked', 'true');
-    alert('解锁成功！内容已永久保存在您的浏览器。');
-    closePayModal();
-    // 实际项目中应触发页面重载或DOM更新
-  } else {
-    alert('请输入有效的解锁码。');
-  }
-}
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-5 leading-relaxed">
+        您的每一份赞赏都将 100% 汇入创作者独立出版基金，支持其继续探索纯粹的视觉叙事。
+      </p>
 
-function readFree() {
-  alert('正在进入阅读模式...');
-}
-</script>
+      <!-- 预设金额选项 -->
+      <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <button type="button" onclick="selectTipAmount(6, this)" class="tip-preset-btn py-3 px-2 rounded-2xl border border-ivory-200 dark:border-white/10 bg-ivory-100/60 dark:bg-obsidian-850 text-center hover:border-amberGold-400 transition-all">
+          <span class="block font-mono text-base font-bold">¥6</span>
+          <span class="text-[11px] text-zinc-500">☕ 一杯手冲</span>
+        </button>
+        <button type="button" onclick="selectTipAmount(28, this)" class="tip-preset-btn py-3 px-2 rounded-2xl border-2 border-amberGold-400 bg-amberGold-400/10 text-center transition-all">
+          <span class="block font-mono text-base font-bold text-amberGold-600 dark:text-amberGold-300">¥28</span>
+          <span class="text-[11px] text-zinc-500">🎞️ 一卷胶片</span>
+        </button>
+        <button type="button" onclick="selectTipAmount(88, this)" class="tip-preset-btn py-3 px-2 rounded-2xl border border-ivory-200 dark:border-white/10 bg-ivory-100/60 dark:bg-obsidian-850 text-center hover:border-amberGold-400 transition-all">
+          <span class="block font-mono text-base font-bold">¥88</span>
+          <span class="text-[11px] text-zinc-500">🏛️ 策展赞助</span>
+        </button>
+      </div>
+
+      <!-- 自定义金额 -->
+      <div class="mb-4">
+        <label class="block text-xs text-zinc-500 mb-1.5">自定义赞赏金额 (¥)</label>
+        <input id="tip-custom-amount" type="number" min="1" max="9999" value="28"
+          class="w-full px-4 py-2.5 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 font-mono text-sm focus:outline-none focus:border-amberGold-400" />
+      </div>
+
+      <!-- 赞赏寄语 -->
+      <div class="mb-6">
+        <label class="block text-xs text-zinc-500 mb-1.5">附带藏家寄语（将展示在评论区）</label>
+        <input id="tip-message" type="text" placeholder="光影质感令人屏息，期待下一期特展..." value="光影质感令人屏息，支持独立视觉创作！"
+          class="w-full px-4 py-2.5 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 text-xs focus:outline-none focus:border-amberGold-400" />
+      </div>
+
+      <button onclick="submitTip()" class="w-full py-3.5 rounded-full font-medium text-sm bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-all shadow-lg">
+        送出赞赏支持
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. LUMIÈRE+ 会员订阅计划模态框 (Membership Plans Modal)                -->
+  <!-- ===================================================================== -->
+  <div id="membership-modal" class="fixed inset-0 z-[60] hidden bg-black/85 backdrop-blur-xl overflow-y-auto">
+    <div class="min-h-screen px-4 py-10 flex items-center justify-center">
+      <div class="relative w-full max-w-5xl rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-10 shadow-2xl animate-fade-up">
+        
+        <button onclick="closeMembershipModal()" class="absolute top-6 right-6 w-9 h-9 rounded-full bg-ivory-200/70 dark:bg-white/10 flex items-center justify-center hover:bg-amberGold-400 hover:text-obsidian-950 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono tracking-widest uppercase bg-amberGold-400/15 text-amberGold-600 dark:text-amberGold-300 border border-amberGold-400/30 mb-3">
+            LUMIÈRE+ COLLECTOR MEMBERSHIP
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight">成为视觉艺术的赞助人与藏家</h2>
+          <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-3 leading-relaxed">
+            订阅收入的 80% 直接分配给平台签约摄影师、建筑师与视觉艺术家，让您零距离收藏未公开原片与深度策展手记。
+          </p>
+        </div>
+
+        <!-- 三档会员卡片对比 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- 档位 1：Reader -->
+          <div class="rounded-2xl p-6 border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-serif text-xl font-bold">Reader 读者</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-500/15 text-zinc-500">基础版</span>
+              </div>
+              <div class="my-4">
+                <span class="font-mono text-3xl font-bold">¥0</span>
+                <span class="text-xs text-zinc-500"> / 永久免费</span>
+              </div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-6">适合日常浏览公开画廊与发现灵感。</p>
+              <ul class="space-y-3 text-xs text-zinc-600 dark:text-zinc-300 mb-8">
+                <li class="flex items-center gap-2"><span class="text-emerald-500">✓</span> 浏览全站免费公开策展图文</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-500">✓</span> 参与作品点赞、收藏与基础评论</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-500">✓</span> 支持按需单篇买断付费专栏</li>
+                <li class="flex items-center gap-2 text-zinc-400"><span>—</span> 不可访问 LUMIÈRE+ 会员专享特展</li>
+              </ul>
+            </div>
+            <button onclick="selectMembershipPlan('free')" id="plan-btn-free" class="w-full py-2.5 rounded-full text-xs font-medium border border-ivory-300 dark:border-white/15 hover:border-amberGold-400 transition-colors">
+              切换为免费读者
+            </button>
+          </div>
+
+          <!-- 档位 2：Collector 藏家月卡 -->
+          <div class="rounded-2xl p-6 border-2 border-amberGold-400 bg-gradient-to-b from-amberGold-400/10 to-ivory-100/50 dark:to-obsidian-850 flex flex-col justify-between relative shadow-xl">
+            <span class="absolute -top-3 right-6 px-3 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amberGold-400 text-obsidian-950 uppercase">MOST POPULAR</span>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-serif text-xl font-bold text-amberGold-600 dark:text-amberGold-300">Collector 藏家</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amberGold-400/20 text-amberGold-500">月卡</span>
+              </div>
+              <div class="my-4">
+                <span class="font-mono text-3xl font-bold">¥58</span>
+                <span class="text-xs text-zinc-500"> / 月</span>
+              </div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-6">畅读全站会员专享内容并享单篇折扣。</p>
+              <ul class="space-y-3 text-xs text-zinc-700 dark:text-zinc-200 mb-8">
+                <li class="flex items-center gap-2"><span class="text-amberGold-400">✦</span> <strong>无限畅读</strong>全站 LUMIÈRE+ 会员专享图文</li>
+                <li class="flex items-center gap-2"><span class="text-amberGold-400">✦</span> 购买单篇付费专栏享 <strong>7 折藏家特惠</strong></li>
+                <li class="flex items-center gap-2"><span class="text-amberGold-400">✦</span> 开放 4K 无损原图壁纸下载权限</li>
+                <li class="flex items-center gap-2"><span class="text-amberGold-400">✦</span> 专属琥珀金「LUMIÈRE+ 藏家」评论徽章</li>
+              </ul>
+            </div>
+            <button onclick="selectMembershipPlan('collector')" id="plan-btn-collector" class="w-full py-3 rounded-full text-xs font-semibold bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-all shadow-md">
+              立即开通藏家月卡 · ¥58
+            </button>
+          </div>
+
+          <!-- 档位 3：Patron 赞助人年卡 -->
+          <div class="rounded-2xl p-6 border border-ivory-200 dark:border-white/15 bg-ivory-100/70 dark:bg-obsidian-850 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-serif text-xl font-bold">Patron 赞助人</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500">省 ¥198</span>
+              </div>
+              <div class="my-4">
+                <span class="font-mono text-3xl font-bold">¥498</span>
+                <span class="text-xs text-zinc-500"> / 年</span>
+              </div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-6">全站零门槛通览 + 季度实体艺术出版物。</p>
+              <ul class="space-y-3 text-xs text-zinc-600 dark:text-zinc-300 mb-8">
+                <li class="flex items-center gap-2"><span class="text-amberGold-400">✦</span> 包含 Collector 藏家全部权益</li>
+                <li class="flex items-center gap-2"><span class="text-amberGold-400">✦</span> <strong>全站所有单篇付费专栏免费直接阅读</strong></li>
+                <li class="flex items-center gap-2"><span class="text-amberGold-400">✦</span> 每季度寄送限量版艺术明信片与胶片样张礼盒</li>
+                <li class="flex items-center gap-2"><span class="text-amberGold-400">✦</span> 线下艺术沙龙与策展人闭门对谈优先席位</li>
+              </ul>
+            </div>
+            <button onclick="selectMembershipPlan('patron')" id="plan-btn-patron" class="w-full py-2.5 rounded-full text-xs font-medium bg-ivory-900 dark:bg-white text-ivory-50 dark:text-obsidian-950 hover:opacity-90 transition-all">
+              升级赞助人年卡 · ¥498
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. 升级版发布工作台 (Publish Studio with Monetization Settings)       -->
+  <!-- ===================================================================== -->
+  <div id="publish-modal" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-xl overflow-y-auto">
+    <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+      <div class="w-full max-w-2xl rounded-3xl bg-ivory-50 dark:bg-obsidian-900 border border-ivory-200 dark:border-white/15 p-6 sm:p-8 shadow-2xl animate-fade-up">
+        <div class="flex items-center justify-between pb-4 mb-6 border-b border-ivory-200 dark:border-white/10">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-amberGold-500">CURATOR STUDIO</span>
+            <h3 class="font-serif text-2xl font-bold">发布新策展作品</h3>
+          </div>
+          <button onclick="closePublishModal()" class="w-8 h-8 rounded-full bg-ivory-200/70 dark:bg-white/10 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="publish-form" onsubmit="handlePublishSubmit(event)" class="space-y-5">
+          <!-- 标题与分类 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium mb-1.5">作品标题 *</label>
+              <input id="pub-title" type="text" required placeholder="例如：京都苔寺：雨后枯山水的静谧几何"
+                class="w-full px-4 py-2.5 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 text-sm focus:outline-none focus:border-amberGold-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1.5">策展分类 *</label>
+              <select id="pub-category" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 text-sm focus:outline-none focus:border-amberGold-400">
+                <option value="建筑空间">建筑空间</option>
+                <option value="胶片摄影">胶片摄影</option>
+                <option value="数字艺术">数字艺术</option>
+                <option value="生活方式">生活方式</option>
+                <option value="视觉随笔">视觉随笔</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 摄影参数 / 副标题 -->
+          <div>
+            <label class="block text-xs font-medium mb-1.5">拍摄器材 / 策展副标</label>
+            <input id="pub-camera" type="text" placeholder="例如：Hasselblad 500C/M · Kodak Portra 400"
+              class="w-full px-4 py-2 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-amberGold-400" />
+          </div>
+
+          <!-- 图像选择（预设精选高清艺术图库 + 自定义 URL） -->
+          <div>
+            <label class="block text-xs font-medium mb-1.5">作品主图（输入图片 URL 或点击下方快捷精选）*</label>
+            <input id="pub-image" type="url" required value="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85"
+              class="w-full px-4 py-2 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 text-xs font-mono mb-2.5 focus:outline-none focus:border-amberGold-400" />
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+              <button type="button" onclick="setPubPresetImg('https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85')" class="text-[11px] px-2.5 py-1 rounded-lg bg-ivory-200/70 dark:bg-white/10 hover:border-amberGold-400 border border-transparent shrink-0">极简光影室内</button>
+              <button type="button" onclick="setPubPresetImg('https://images.unsplash.com/photo-1493397212122-2b85dda8106b?auto=format&fit=crop&w=1200&q=85')" class="text-[11px] px-2.5 py-1 rounded-lg bg-ivory-200/70 dark:bg-white/10 hover:border-amberGold-400 border border-transparent shrink-0">现代曲线建筑</button>
+              <button type="button" onclick="setPubPresetImg('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=85')" class="text-[11px] px-2.5 py-1 rounded-lg bg-ivory-200/70 dark:bg-white/10 hover:border-amberGold-400 border border-transparent shrink-0">迷雾森林胶片</button>
+              <button type="button" onclick="setPubPresetImg('https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=1200&q=85')" class="text-[11px] px-2.5 py-1 rounded-lg bg-ivory-200/70 dark:bg-white/10 hover:border-amberGold-400 border border-transparent shrink-0">抽象流体数字</button>
+            </div>
+          </div>
+
+          <!-- 商业化与访问权限设置 -->
+          <div class="rounded-2xl p-4 bg-ivory-100 dark:bg-obsidian-850 border border-amberGold-400/30">
+            <label class="block text-xs font-semibold text-amberGold-600 dark:text-amberGold-300 mb-3">商业化与访问权限设置</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="accessType" value="free" checked onchange="togglePublishPricing(this.value)" class="peer sr-only" />
+                <div class="p-3 rounded-xl border border-ivory-300 dark:border-white/10 peer-checked:border-amberGold-400 peer-checked:bg-amberGold-400/10 text-xs transition-all">
+                  <span class="font-semibold block">免费公开</span>
+                  <span class="text-[11px] text-zinc-500">所有读者可见</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="accessType" value="vip" onchange="togglePublishPricing(this.value)" class="peer sr-only" />
+                <div class="p-3 rounded-xl border border-ivory-300 dark:border-white/10 peer-checked:border-amberGold-400 peer-checked:bg-amberGold-400/10 text-xs transition-all">
+                  <span class="font-semibold block">LUMIÈRE+ 专享</span>
+                  <span class="text-[11px] text-zinc-500">会员订阅分成</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="accessType" value="ppv" onchange="togglePublishPricing(this.value)" class="peer sr-only" />
+                <div class="p-3 rounded-xl border border-ivory-300 dark:border-white/10 peer-checked:border-amberGold-400 peer-checked:bg-amberGold-400/10 text-xs transition-all">
+                  <span class="font-semibold block">单篇付费解锁</span>
+                  <span class="text-[11px] text-zinc-500">自主设定价格</span>
+                </div>
+              </label>
+            </div>
+
+            <!-- 单篇定价输入框（仅 ppv 显示） -->
+            <div id="pub-price-box" class="hidden mt-3 pt-3 border-t border-ivory-200 dark:border-white/10">
+              <label class="block text-xs font-medium mb-1">设定单篇买断价格 (¥ RMB)</label>
+              <input id="pub-price" type="number" min="1" max="999" value="18"
+                class="w-36 px-3.5 py-1.5 rounded-lg bg-white dark:bg-obsidian-900 border border-ivory-300 dark:border-white/15 font-mono text-sm focus:outline-none focus:border-amberGold-400" />
+            </div>
+          </div>
+
+          <!-- 免费试读导语 -->
+          <div>
+            <label class="block text-xs font-medium mb-1.5">免费试读导语（未解锁读者可见的前置策展摘要）*</label>
+            <textarea id="pub-excerpt" rows="2" required placeholder="输入吸引读者的前置艺术导语..."
+              class="w-full px-4 py-2 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 text-xs leading-relaxed focus:outline-none focus:border-amberGold-400">清晨六点的微光穿过混凝土缝隙，在静谧水面上投射出随时间推移而不断变形的几何序列。</textarea>
+          </div>
+
+          <!-- 完整策展正文 -->
+          <div>
+            <label class="block text-xs font-medium mb-1.5">完整策展正文（支持分段撰写深度内容）*</label>
+            <textarea id="pub-content" rows="4" required placeholder="撰写完整的创作手记、布光参数或建筑空间解析..."
+              class="w-full px-4 py-2 rounded-xl bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 text-xs leading-relaxed focus:outline-none focus:border-amberGold-400">在长达三周的驻地拍摄中，我刻意避开了正午直射的强光，转而记录日出后四十分钟内的漫反射质感。胶片在低照度下呈现出的银盐颗粒，恰如其分地还原了清水混凝土表面细腻的呼吸感。
+
+对于付费收藏本篇手记的读者，文末附有本次拍摄的完整测光表数据与暗房显影配方，供胶片同好交流参考。</textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button type="button" onclick="closePublishModal()" class="px-5 py-2.5 rounded-full text-xs font-medium border border-ivory-300 dark:border-white/15">取消</button>
+            <button type="submit" class="px-6 py-2.5 rounded-full text-xs font-semibold bg-ivory-900 dark:bg-amberGold-400 text-ivory-50 dark:text-obsidian-950 hover:opacity-90 shadow-md">
+              立即发布至画廊
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 6. 创作者档案与收益看板侧边抽屉 (Creator Profile & Earnings Drawer)   -->
+  <!-- ===================================================================== -->
+  <div id="creator-drawer" class="fixed inset-0 z-[65] hidden bg-black/75 backdrop-blur-sm">
+    <div class="absolute inset-y-0 right-0 w-full max-w-lg bg-ivory-50 dark:bg-obsidian-900 border-l border-ivory-200 dark:border-white/15 shadow-2xl overflow-y-auto p-6 sm:p-8 animate-fade-up">
+      <div class="flex items-center justify-between mb-6">
+        <span class="text-[11px] font-mono uppercase tracking-widest text-amberGold-500" id="drawer-subtitle">CREATOR PORTFOLIO</span>
+        <button onclick="closeCreatorDrawer()" class="w-8 h-8 rounded-full bg-ivory-200/70 dark:bg-white/10 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="creator-drawer-content">
+        <!-- JS 动态渲染作者资料、收益看板与作品集 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 核心业务逻辑与状态管理脚本                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. 初始艺术杂志策展数据 (涵盖免费、单篇付费 PPV、会员专享 VIP 三种模式)
+    // -----------------------------------------------------------------------
+    const INITIAL_ARTWORKS = [
+      {
+        id: 'art-1',
+        title: '光影的几何诗学：直岛地中美术馆未公开建筑手记',
+        category: '建筑空间',
+        author: {
+          id: 'author-1',
+          name: '林知夏',
+          role: '建筑摄影师 · 东京/上海',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+          bio: '专注清水混凝土与自然光影的交互叙事，作品多次刊登于《Domus》与《新建筑》。',
+          followers: 14280
+        },
+        image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85',
+        camera: 'Linhof Technika 4x5 · Kodak Portra 160',
+        accessType: 'ppv', // free | vip | ppv
+        price: 18,
+        seriesLabel: null,
+        likes: 842,
+        views: 6420,
+        tipsTotal: 368,
+        tipsCount: 19,
+        createdAt: '2026-11-28',
+        excerpt: '当濑户内海的正午阳光穿过精确计算的垂直天窗，整座地下美术馆化作一座巨大的日晷。本篇收录了获准特批拍摄的 12 张大画幅底片扫描与光比测算手稿。',
+        content: [
+          '在安藤忠雄设计的地中美术馆中，建筑本身被彻底埋入山体之下，唯一与外界发生联系的媒介便是从几何切口倾泻而下的天光。为了捕捉冬至前夕光线角度的微妙偏转，我们在闭馆后的清晨进行了长达四小时的连续曝光测试。',
+          '大画幅 4x5 散页片在应对高反差混凝土墙面时展现出惊人的宽容度——暗部依然保留着细腻的模板接缝肌理，而高光处则呈现出如丝绸般的柔润过渡。',
+          '【藏家专享技术档案】本次拍摄全部采用 90mm f/5.6 广角镜头，配合中灰渐变镜压低天窗高光 2 档曝光。文末高清原图包内含未裁剪 6000px TIFF 级壁纸及完整布光草图。'
+        ],
+        comments: [
+          { user: '陈默', badge: 'LUMIÈRE+ 藏家', text: '第 3 张天窗斜射的角度太震撼了，大画幅的灰阶过渡完全不是数码能替代的。', time: '2 小时前', isTipper: true },
+          { user: 'Sora_K', badge: null, text: '去年去直岛时禁止拍照，今天终于在专栏里看到了完整的光影记录！', time: '5 小时前', isTipper: false }
+        ]
+      },
+      {
+        id: 'art-2',
+        title: '冰岛高地黑沙滩：120 中画幅银盐暗房手札',
+        category: '胶片摄影',
+        author: {
+          id: 'author-2',
+          name: '顾行舟',
+          role: '独立纪实摄影师',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+          bio: '携带哈苏 500C/M 行走于北纬 60 度以北，坚持手工银盐暗房放大。',
+          followers: 9850
+        },
+        image: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=85',
+        camera: 'Hasselblad 500C/M · Ilford Delta 400',
+        accessType: 'vip',
+        price: 0,
+        seriesLabel: 'LUMIÈRE+ 专享',
+        likes: 1120,
+        views: 8910,
+        tipsTotal: 520,
+        tipsCount: 24,
+        createdAt: '2026-11-30',
+        excerpt: '在零下十二度的北大西洋海风中，火山玄武岩与碎冰在长曝光下凝固为永恒的静物。本文为 LUMIÈRE+ 会员深度特展，详述极寒环境下的胶片防脆裂与暗房加厚显影工艺。',
+        content: [
+          '冰岛南岸的冬季每天仅有四个小时的蓝调时刻。当海浪退去，黑色的火山沙砾表面留下一层薄如蝉翼的水膜，将低垂的铅灰色云层完整倒映出来。',
+          '为了在暗房中得到极具雕塑感的黑白色调，我将 Ilford Delta 400 迫冲至 ISO 1600，并使用稀释度 1:1 的 Kodak D-76 显影液进行间歇式搅动，使高光部分的浪花呈现出独特的银盐颗粒质感。',
+          '【会员专享暗房配方】显影温度 20°C，总时长 14 分 30 秒，前 60 秒连续轻柔翻转，之后每分钟翻转 3 次。全套 8 张高清无损扫描原图已开放下载。'
+        ],
+        comments: [
+          { user: '林知夏', badge: '签约创作者', text: '迫冲后的颗粒感与玄武岩肌理完美呼应，极具收藏价值。', time: '1 天前', isTipper: false }
+        ]
+      },
+      {
+        id: 'art-3',
+        title: '晨雾与手冲器物：京都町屋的日常美学辞典',
+        category: '生活方式',
+        author: {
+          id: 'author-3',
+          name: '苏南音',
+          role: '生活美学撰稿人 · 器物策展',
+          avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
+          bio: '记录东方器物、茶席与四时风物的细微日常。',
+          followers: 18400
+        },
+        image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=85',
+        camera: 'Leica Q2 · 28mm Summilux f/1.7',
+        accessType: 'free',
+        price: 0,
+        seriesLabel: null,
+        likes: 1560,
+        views: 12300,
+        tipsTotal: 290,
+        tipsCount: 31,
+        createdAt: '2026-12-01',
+        excerpt: '秋末的京都，格子窗滤过清晨微凉的空气。一只历经三十年使用的黄铜手冲壶与信乐烧粗陶杯，构成了每日清晨最安静的仪式感。',
+        content: [
+          '真正打动人的器物往往带有时间的包浆。这只黄铜手冲壶的壶嘴经过匠人手工锤打，水流细如银线，注入浅焙埃塞俄比亚咖啡粉时，热气在障子纸前缓缓升腾。',
+          '我们常说「器以载道」，在快节奏的都市生活中，每天留出十五分钟专注于水温、研磨度与光影的变化，便是最好的精神栖息。'
+        ],
+        comments: [
+          { user: '鹿鸣', badge: 'LUMIÈRE+ 藏家', text: '每次看南音的文字和照片，整个人都会立刻安静下来。', time: '3 小时前', isTipper: true }
+        ]
+      },
+      {
+        id: 'art-4',
+        title: '合成梦境：生成式算法与新古典雕塑的跨时空对话',
+        category: '数字艺术',
+        author: {
+          id: 'author-4',
+          name: 'KAIROS 实验室',
+          role: '新媒体艺术双人组',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
+          bio: '探索神经渲染、流体力学模拟与古典主义美学的边界。',
+          followers: 7620
+        },
+        image: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=1200&q=85',
+        camera: 'Houdini FX · Octane Render 8K',
+        accessType: 'ppv',
+        price: 29,
+        seriesLabel: 'Series · ¥29',
+        likes: 690,
+        views: 5120,
+        tipsTotal: 410,
+        tipsCount: 15,
+        createdAt: '2026-11-26',
+        excerpt: '当大理石的冷峻质感与高粘度液态金属在虚拟重力场中交融，数字艺术不再只是屏幕上的像素，而是可被凝视的当代雕塑。含 4K 动态工程节点解析。',
+        content: [
+          '《合成梦境》系列历时四个月渲染完成。我们首先对卢浮宫馆藏的古典雕塑进行了高精度三维激光扫描，随后在 Houdini 中引入非牛顿流体解算器，模拟石膏在高温下缓慢融化又瞬间凝固的戏剧张力。',
+          '色彩体系借鉴了文艺复兴时期的群青与朱砂矿物质颜料，通过次表面散射（SSS）材质赋予数字模型温润如玉的半透明质感。',
+          '【付费专栏附赠】解锁读者可下载本作品的 4K 无压缩桌面壁纸包，以及 Octane 次表面散射材质节点参数截图。'
+        ],
+        comments: []
+      },
+      {
+        id: 'art-5',
+        title: '沙漠中的混凝土方舟：美国西南部极简主义建筑巡礼',
+        category: '建筑空间',
+        author: {
+          id: 'author-1',
+          name: '林知夏',
+          role: '建筑摄影师 · 东京/上海',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+          bio: '专注清水混凝土与自然光影的交互叙事，作品多次刊登于《Domus》与《新建筑》。',
+          followers: 14280
+        },
+        image: 'https://images.unsplash.com/photo-1493397212122-2b85dda8106b?auto=format&fit=crop&w=1200&q=85',
+        camera: 'Phase One IQ4 150MP · Schneider 35mm',
+        accessType: 'vip',
+        price: 0,
+        seriesLabel: 'LUMIÈRE+ 专享',
+        likes: 934,
+        views: 7430,
+        tipsTotal: 196,
+        tipsCount: 11,
+        createdAt: '2026-11-24',
+        excerpt: '在犹他州广袤的红岩荒漠腹地，一座纯白弧形混凝土建筑如外星遗迹般静默矗立。LUMIÈRE+ 会员专享深度建筑空间测绘与中画幅一亿五千万像素细节解析。',
+        content: [
+          '荒漠中的光线极具侵略性，任何多余的装饰都会在烈日下显得矫揉造作。建筑师用最纯粹的几何弧线回应了地平线的辽阔，墙体内部夹层填充了当地采集的红色砂岩粉末。',
+          '使用一亿五千万像素数码后背拍摄时，即便将画面放大至 200%，依然能清晰辨认出风沙在建筑表面留下的每一道细微划痕。'
+        ],
+        comments: []
+      },
+      {
+        id: 'art-6',
+        title: '东京深夜电车与雨夜霓虹：Cinestill 800T 胶片漫游',
+        category: '胶片摄影',
+        author: {
+          id: 'author-2',
+          name: '顾行舟',
+          role: '独立纪实摄影师',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+          bio: '携带哈苏 500C/M 行走于北纬 60 度以北，坚持手工银盐暗房放大。',
+          followers: 9850
+        },
+        image: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=85',
+        camera: 'Leica M6 · 35mm Summicron · Cinestill 800T',
+        accessType: 'free',
+        price: 0,
+        seriesLabel: null,
+        likes: 2140,
+        views: 15800,
+        tipsTotal: 640,
+        tipsCount: 42,
+        createdAt: '2026-11-29',
+        excerpt: '剥离了防光晕层的电影胶卷在新宿街头的雨夜里绽放出标志性的红色光晕，记录凌晨一点末班电车驶过后的城市孤独感。',
+        content: [
+          'Cinestill 800T 原本是柯达为好莱坞电影工业生产的 Vision3 500T 电影底片，去除石墨碳层后，强光源周围会形成迷人的琥珀红光晕（Halation）。',
+          '在湿漉漉的柏油路面上，便利店的冷白荧光与居酒屋的暖橙灯笼交织在一起，构成了属于东京深夜的赛博浪漫主义。'
+        ],
+        comments: [
+          { user: '阿 Ken', badge: null, text: '800T 的夜景氛围感永远是天花板！', time: '6 小时前', isTipper: false }
+        ]
+      },
+      {
+        id: 'art-7',
+        title: '北欧极简木作与亚麻质感：哥本哈根设计周私人寓所',
+        category: '生活方式',
+        author: {
+          id: 'author-3',
+          name: '苏南音',
+          role: '生活美学撰稿人 · 器物策展',
+          avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
+          bio: '记录东方器物、茶席与四时风物的细微日常。',
+          followers: 18400
+        },
+        image: 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1200&q=85',
+        camera: 'Fujifilm GFX 100S · GF 45mm f/2.8',
+        accessType: 'ppv',
+        price: 15,
+        seriesLabel: null,
+        likes: 765,
+        views: 4890,
+        tipsTotal: 185,
+        tipsCount: 12,
+        createdAt: '2026-11-21',
+        excerpt: '丹麦设计师如何用未漂白的亚麻、烟熏橡木与石灰涂料营造出「Hygge」的终极静谧？内含完整家具品牌清单与空间色彩色号指南。',
+        content: [
+          '推开这间位于哥本哈根运河畔的百年公寓，最先感受到的是天然木材散发的淡淡松脂香气。设计师摒弃了所有繁复的踢脚线与吊顶，让光线在哑光石灰墙面上自然漫射。',
+          '客厅中央的中古弧形沙发搭配手工编织羊毛地毯，低饱和度的大地色系让整个空间在北欧漫长的冬季里依然充满温度。',
+          '【专栏附赠】文末整理了本案使用的全部 14 件北欧中古家具设计师名录与墙面微水泥色号参考。'
+        ],
+        comments: []
+      },
+      {
+        id: 'art-8',
+        title: '时间琥珀：论微距镜头下的植物标本与生命秩序',
+        category: '视觉随笔',
+        author: {
+          id: 'author-4',
+          name: 'KAIROS 实验室',
+          role: '新媒体艺术双人组',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
+          bio: '探索神经渲染、流体力学模拟与古典主义美学的边界。',
+          followers: 7620
+        },
+        image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=85',
+        camera: 'Canon EOS R5 · MP-E 65mm 1-5x Macro',
+        accessType: 'free',
+        price: 0,
+        seriesLabel: null,
+        likes: 540,
+        views: 3920,
+        tipsTotal: 120,
+        tipsCount: 8,
+        createdAt: '2026-11-18',
+        excerpt: '一片枯萎的银杏叶在 5 倍微距镜头下，其叶脉的拓扑结构竟与大江大河的三角洲水系高度同构。自然界在微观与宏观之间遵循着同一套数学法则。',
+        content: [
+          '当我们将视线从宏大的城市景观收回，俯身凝视一片落叶的纹理，往往会发现令人敬畏的几何秩序。',
+          '通过焦点堆栈（Focus Stacking）技术合成 48 张不同焦平面的照片，我们得以让叶脉的每一根纤维都纤毫毕现。'
+        ],
+        comments: []
+      },
+      {
+        id: 'art-9',
+        title: '《寂静之海》全系列典藏画册：18 组极简海平线摄影集',
+        category: '视觉随笔',
+        author: {
+          id: 'author-1',
+          name: '林知夏',
+          role: '建筑摄影师 · 东京/上海',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+          bio: '专注清水混凝土与自然光影的交互叙事，作品多次刊登于《Domus》与《新建筑》。',
+          followers: 14280
+        },
+        image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85',
+        camera: 'Mamiya 7II · 65mm f/4 · Kodak Ektar 100',
+        accessType: 'ppv',
+        price: 68,
+        seriesLabel: 'Series · ¥68',
+        likes: 1380,
+        views: 9240,
+        tipsTotal: 890,
+        tipsCount: 36,
+        createdAt: '2026-12-02',
+        excerpt: '致敬杉本博司《海景》系列，历时三年跨越太平洋、地中海与鄂霍次克海拍摄的 18 幅极简海平线典藏合集。购买即享全套 18 张印刷级高清原图包与电子画册。',
+        content: [
+          '海洋与天空在二分之一处精准交汇，抹去了所有人类文明的参照物。面对这样的画面，观者仿佛回到了人类诞生之初的原始海岸。',
+          '本典藏合集共包含 18 幅不同经纬度海域的长时间曝光作品，每一幅均附有精确的经纬度坐标、潮汐高度与曝光时间记录。',
+          '【典藏画册专享权益】解锁后可一键打包下载全套 18 幅无水印高分辨率艺术微喷源文件，仅限个人收藏与桌面壁纸使用。'
+        ],
+        comments: [
+          { user: '顾行舟', badge: '签约创作者', text: '年度最值得收藏的极简主义摄影合集，每一张都极具禅意。', time: '40 分钟前', isTipper: true }
+        ]
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. 应用全局状态 (支持 localStorage 持久化)
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'lumiere_monetization_state_v1';
+
+    let appState = {
+      theme: 'dark', // 'dark' | 'light'
+      userTier: 'free', // 'free' | 'collector' | 'patron'
+      unlockedIds: [], // 已单篇买断解锁的作品 ID 列表
+      likedIds: [],
+      bookmarkedIds: [],
+      followedAuthors: ['author-2'],
+      selectedCategory: '全部',
+      mainView: 'gallery', // 'gallery' | 'paid'
+      sortBy: 'latest', // 'latest' | 'popular' | 'likes'
+      searchQuery: '',
+      heroIndex: 0,
+      artworks: INITIAL_ARTWORKS,
+      creatorEarnings: {
+        subscriptionShare: 14280.50,
+        ppvSales: 9640.00,
+        tipsReceived: 3820.00,
+        conversionRate: '6.8%'
+      }
+    };
+
+    // 临时交互上下文
+    let currentLightboxArtId = null;
+    let pendingCheckout = null; // { type: 'ppv' | 'plan', artId?, planId?, title, price, originalPrice? }
+    let pendingTipArtId = null;
+    let selectedPayMethod = 'wechat';
+
+    // 初始化读取本地存储
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            // 确保新增的默认作品存在
+            artworks: parsed.artworks && parsed.artworks.length ? parsed.artworks : INITIAL_ARTWORKS
+          };
+        }
+      } catch (e) {
+        console.warn('读取本地状态失败，使用默认配置', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: appState.theme,
+          userTier: appState.userTier,
+          unlockedIds: appState.unlockedIds,
+          likedIds: appState.likedIds,
+          bookmarkedIds: appState.bookmarkedIds,
+          followedAuthors: appState.followedAuthors,
+          artworks: appState.artworks,
+          creatorEarnings: appState.creatorEarnings
+        }));
+      } catch (e) {
+        console.warn('保存状态失败', e);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. 权限判断核心辅助函数
+    // -----------------------------------------------------------------------
+    function hasAccessToArtwork(art) {
+      if (art.accessType === 'free') return true;
+      if (appState.userTier === 'patron') return true; // 赞助人年卡全站免费畅读
+      if (art.accessType === 'vip' && appState.userTier === 'collector') return true; // 藏家月卡解锁所有 VIP
+      if (appState.unlockedIds.includes(art.id)) return true; // 已单篇买断
+      return false;
+    }
+
+    function getEffectivePrice(art) {
+      if (appState.userTier === 'collector') {
+        return +(art.price * 0.7).toFixed(2); // 藏家月卡 7 折
+      }
+      return art.price;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. Toast 提示系统 (替代 alert)
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'gold') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const icon = type === 'gold'
+        ? '<span class="w-2 h-2 rounded-full bg-amberGold-400 shrink-0"></span>'
+        : '<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>';
+
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-obsidian-900/95 dark:bg-zinc-900/95 text-white text-xs font-medium border border-white/15 shadow-2xl backdrop-blur-md animate-fade-up';
+      toast.innerHTML = `${icon}<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. 主题切换与用户会员身份切换
+    // -----------------------------------------------------------------------
+    function applyTheme() {
+      const html = document.documentElement;
+      if (appState.theme === 'dark') {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+      if (currentLightboxArtId) renderLightboxContent(currentLightboxArtId);
+      showToast(appState.theme === 'dark' ? '已切换至黑曜石暗夜模式 (Obsidian Dark)' : '已切换至象牙白画廊模式 (Ivory Light)');
+    }
+
+    function updateUserTierUI() {
+      const dot = document.getElementById('user-tier-dot');
+      const label = document.getElementById('user-tier-label');
+      const bannerTitle = document.getElementById('banner-title');
+      const bannerDesc = document.getElementById('banner-desc');
+
+      if (appState.userTier === 'free') {
+        dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+        label.textContent = '普通访客';
+        bannerTitle.textContent = '探索 LUMIÈRE+ 艺术藏家计划：解锁全站深度摄影手记与建筑私享档案';
+        bannerDesc.textContent = '支持创作者独立出版，单篇专栏低至 ¥15 起，或成为 LUMIÈRE+ 会员畅读全站 VIP 特展。';
+      } else if (appState.userTier === 'collector') {
+        dot.className = 'w-2 h-2 rounded-full bg-amberGold-400 animate-pulse';
+        label.textContent = 'LUMIÈRE+ 藏家';
+        bannerTitle.textContent = '尊贵的 LUMIÈRE+ 藏家会员：全站 VIP 专享特展已为您自动解锁';
+        bannerDesc.textContent = '您同时享有单篇付费专栏 7 折特惠与 4K 无损原图壁纸下载权限。';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        label.textContent = 'Patron 赞助人';
+        bannerTitle.textContent = '尊贵的 Patron 年度赞助人：全站所有付费专栏与 VIP 特展均已零门槛畅读';
+        bannerDesc.textContent = '感谢您对独立视觉艺术的鼎力支持，本季度实体艺术明信片礼盒筹备中。';
+      }
+
+      // 更新会员对比弹窗内的按钮状态
+      const btnFree = document.getElementById('plan-btn-free');
+      const btnCollector = document.getElementById('plan-btn-collector');
+      const btnPatron = document.getElementById('plan-btn-patron');
+      if (btnFree && btnCollector && btnPatron) {
+        btnFree.textContent = appState.userTier === 'free' ? '当前所处等级' : '切换为免费读者';
+        btnCollector.textContent = appState.userTier === 'collector' ? '✓ 当前已订阅藏家月卡' : '立即开通藏家月卡 · ¥58';
+        btnPatron.textContent = appState.userTier === 'patron' ? '✓ 当前已享赞助人年卡' : '升级赞助人年卡 · ¥498';
+      }
+    }
+
+    function cycleUserTier() {
+      const order = ['free', 'collector', 'patron'];
+      const next = order[(order.indexOf(appState.userTier) + 1) % order.length];
+      appState.userTier = next;
+      saveState();
+      updateUserTierUI();
+      renderHero();
+      renderGallery();
+      if (currentLightboxArtId) renderLightboxContent(currentLightboxArtId);
+
+      const names = {
+        free: '普通访客视图（可体验付费墙锁定效果）',
+        collector: 'LUMIÈRE+ 藏家月卡视图（VIP 全解锁 + 单篇 7 折）',
+        patron: 'Patron 赞助人年卡视图（全站 100% 免费通览）'
+      };
+      showToast(`体验身份已切换：${names[next]}`);
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. 顶部特展轮播 (Hero Exhibition)
+    // -----------------------------------------------------------------------
+    function getHeroSlides() {
+      return [
+        appState.artworks[0], // 单篇付费
+        appState.artworks[1], // 会员专享
+        appState.artworks[8]  // 精品画册合集
+      ].filter(Boolean);
+    }
+
+    function renderHero() {
+      const slides = getHeroSlides();
+      const art = slides[appState.heroIndex % slides.length];
+      if (!art) return;
+
+      const unlocked = hasAccessToArtwork(art);
+      const container = document.getElementById('hero-slides');
+
+      let tagHtml = '';
+      if (art.accessType === 'vip') {
+        tagHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amberGold-400 text-obsidian-950">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+          VIP EXCLUSIVE · 会员专享特展
+        </span>`;
+      } else if (art.accessType === 'ppv') {
+        tagHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium bg-white/15 backdrop-blur-md text-amberGold-300 border border-amberGold-400/40">
+          CURATED EDITION · ${art.seriesLabel || '单篇专栏 ¥' + art.price}
+        </span>`;
+      } else {
+        tagHtml = `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono bg-white/15 backdrop-blur-md text-white">
+          PUBLIC EXHIBITION · 免费公开特展
+        </span>`;
+      }
+
+      container.innerHTML = `
+        <img src="${art.image}" alt="${art.title}" class="w-full h-full object-cover object-center scale-105 transition-transform duration-1000" />
+        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/55 to-black/20"></div>
+        <div class="absolute inset-0 p-6 sm:p-10 lg:p-14 flex flex-col justify-end max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2.5 mb-4">
+            ${tagHtml}
+            <span class="text-xs font-mono text-zinc-300 uppercase tracking-wider">${art.category}</span>
+          </div>
+          <h1 class="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white mb-3">
+            ${art.title}
+          </h1>
+          <p class="text-xs sm:text-sm text-zinc-300 line-clamp-2 mb-6 leading-relaxed max-w-2xl">
+            ${art.excerpt}
+          </p>
+          <div class="flex flex-wrap items-center gap-4">
+            <button onclick="openLightbox('${art.id}')" class="px-6 py-3 rounded-full text-xs sm:text-sm font-semibold bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-all shadow-lg flex items-center gap-2">
+              <span>${unlocked ? '进入沉浸式观展' : (art.accessType === 'vip' ? '解锁会员专享特展' : '试读与解锁专栏')}</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </button>
+            <div onclick="openCreatorDrawer('${art.author.id}')" class="flex items-center gap-2.5 cursor-pointer group">
+              <img src="${art.author.avatar}" alt="${art.author.name}" class="w-8 h-8 rounded-full object-cover border border-white/30" />
+              <div class="text-xs">
+                <p class="text-white font-medium group-hover:text-amberGold-300 transition-colors">${art.author.name}</p>
+                <p class="text-zinc-400 text-[11px] font-mono">${art.camera}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 渲染轮播指示点
+      const indicators = document.getElementById('hero-indicators');
+      indicators.innerHTML = slides.map((_, idx) => `
+        <button onclick="setHeroSlide(${idx})" class="h-1.5 rounded-full transition-all ${idx === (appState.heroIndex % slides.length) ? 'w-6 bg-amberGold-400' : 'w-1.5 bg-white/40'}"></button>
+      `).join('');
+    }
+
+    function nextHeroSlide() {
+      appState.heroIndex = (appState.heroIndex + 1) % getHeroSlides().length;
+      renderHero();
+    }
+
+    function prevHeroSlide() {
+      const len = getHeroSlides().length;
+      appState.heroIndex = (appState.heroIndex - 1 + len) % len;
+      renderHero();
+    }
+
+    function setHeroSlide(idx) {
+      appState.heroIndex = idx;
+      renderHero();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. 瀑布流图文画廊与多维筛选
+    // -----------------------------------------------------------------------
+    const CATEGORIES = ['全部', '付费精选 / 专栏', '建筑空间', '胶片摄影', '数字艺术', '生活方式', '视觉随笔'];
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = appState.selectedCategory === cat;
+        const isPaidTab = cat === '付费精选 / 专栏';
+        return `
+          <button onclick="selectCategory('${cat}')"
+            class="px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              active
+                ? 'bg-ivory-900 dark:bg-amberGold-400 text-ivory-50 dark:text-obsidian-950 shadow-sm'
+                : 'bg-ivory-100 dark:bg-obsidian-900 text-zinc-600 dark:text-zinc-400 border border-ivory-200 dark:border-white/10 hover:border-amberGold-400/60'
+            }">
+            ${isPaidTab ? '<span class="text-amberGold-500 dark:text-amberGold-300">✦</span>' : ''}
+            <span>${cat}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      appState.selectedCategory = cat;
+      appState.mainView = cat === '付费精选 / 专栏' ? 'paid' : 'gallery';
+      updateNavTabs();
+      renderCategoryFilters();
+      renderGallery();
+    }
+
+    function setMainView(view) {
+      appState.mainView = view;
+      appState.selectedCategory = view === 'paid' ? '付费精选 / 专栏' : '全部';
+      updateNavTabs();
+      renderCategoryFilters();
+      renderGallery();
+    }
+
+    function updateNavTabs() {
+      const gBtn = document.getElementById('nav-gallery');
+      const pBtn = document.getElementById('nav-paid');
+      if (!gBtn || !pBtn) return;
+      if (appState.mainView === 'paid') {
+        pBtn.className = 'px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-white dark:bg-obsidian-800 text-ivory-900 dark:text-white shadow-sm flex items-center gap-1.5';
+        gBtn.className = 'px-4 py-1.5 rounded-full text-xs font-medium transition-all text-zinc-600 dark:text-zinc-400 hover:text-ivory-900 dark:hover:text-white';
+      } else {
+        gBtn.className = 'px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-white dark:bg-obsidian-800 text-ivory-900 dark:text-white shadow-sm';
+        pBtn.className = 'px-4 py-1.5 rounded-full text-xs font-medium transition-all text-zinc-600 dark:text-zinc-400 hover:text-ivory-900 dark:hover:text-white flex items-center gap-1.5';
+      }
+    }
+
+    function setSort(sortBy) {
+      appState.sortBy = sortBy;
+      ['latest', 'popular', 'likes'].forEach(key => {
+        const el = document.getElementById(`sort-${key}`);
+        if (el) {
+          el.className = key === sortBy
+            ? 'px-3 py-1 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-800 shadow-sm transition-all'
+            : 'px-3 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-ivory-900 dark:hover:text-white transition-all';
+        }
+      });
+      renderGallery();
+    }
+
+    function handleSearch(val) {
+      appState.searchQuery = val.trim().toLowerCase();
+      renderGallery();
+    }
+
+    function resetFilters(e) {
+      if (e) e.preventDefault();
+      appState.selectedCategory = '全部';
+      appState.mainView = 'gallery';
+      appState.searchQuery = '';
+      const searchEl = document.getElementById('search-input');
+      if (searchEl) searchEl.value = '';
+      updateNavTabs();
+      renderCategoryFilters();
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('masonry-gallery');
+      const emptyState = document.getElementById('empty-state');
+      const countEl = document.getElementById('gallery-count');
+
+      let list = [...appState.artworks];
+
+      // 分类过滤
+      if (appState.selectedCategory === '付费精选 / 专栏') {
+        list = list.filter(a => a.accessType === 'vip' || a.accessType === 'ppv');
+      } else if (appState.selectedCategory !== '全部') {
+        list = list.filter(a => a.category === appState.selectedCategory);
+      }
+
+      // 搜索过滤
+      if (appState.searchQuery) {
+        list = list.filter(a =>
+          a.title.toLowerCase().includes(appState.searchQuery) ||
+          a.author.name.toLowerCase().includes(appState.searchQuery) ||
+          a.category.toLowerCase().includes(appState.searchQuery) ||
+          a.excerpt.toLowerCase().includes(appState.searchQuery)
+        );
+      }
+
+      // 排序
+      if (appState.sortBy === 'popular') {
+        list.sort((a, b) => b.views - a.views);
+      } else if (appState.sortBy === 'likes') {
+        list.sort((a, b) => b.likes - a.likes);
+      } else {
+        list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      }
+
+      countEl.textContent = `共 ${list.length} 件策展作品`;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = list.map(art => {
+        const unlocked = hasAccessToArtwork(art);
+        const isLiked = appState.likedIds.includes(art.id);
+
+        // 右上角商业收费角标
+        let priceBadge = '';
+        if (art.accessType === 'vip') {
+          priceBadge = `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-obsidian-950/85 text-amberGold-300 border border-amberGold-400/50 backdrop-blur-md shadow-sm">
+              <svg class="w-3 h-3 text-amberGold-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+              LUMIÈRE+
+            </span>`;
+        } else if (art.accessType === 'ppv') {
+          const labelText = unlocked ? '已解锁' : (art.seriesLabel || `¥${art.price}`);
+          priceBadge = `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold ${
+              unlocked
+                ? 'bg-emerald-950/85 text-emerald-300 border border-emerald-400/40'
+                : 'bg-obsidian-950/85 text-amberGold-300 border border-amberGold-400/50'
+            } backdrop-blur-md shadow-sm">
+              ${unlocked ? '✓ ' : '🔒 '}${labelText}
+            </span>`;
+        }
+
+        // 未解锁时的图像底部磨砂锁定提示条
+        const lockOverlay = !unlocked ? `
+          <div class="absolute inset-x-3 bottom-3 px-3 py-2 rounded-xl bg-black/65 backdrop-blur-md border border-white/15 flex items-center justify-between text-[11px] text-zinc-200">
+            <span class="flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-amberGold-400"></span>
+              ${art.accessType === 'vip' ? '会员专享深度图文' : '含高清原图与完整手记'}
+            </span>
+            <span class="font-mono text-amberGold-300 font-medium">试读 →</span>
+          </div>
+        ` : '';
+
+        return `
+          <article class="masonry-item group rounded-2xl overflow-hidden bg-white dark:bg-obsidian-900 border border-ivory-200 dark:border-white/10 hover:border-amberGold-400/60 transition-all duration-300 shadow-sm hover:shadow-xl">
+            <!-- 图片区域 -->
+            <div onclick="openLightbox('${art.id}')" class="relative overflow-hidden cursor-pointer bg-obsidian-850">
+              <img src="${art.image}" alt="${art.title}" loading="lazy"
+                class="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-700 ${!unlocked ? 'brightness-90' : ''}" />
+              
+              <!-- 顶部悬浮分类与收费角标 -->
+              <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-medium bg-black/50 text-white backdrop-blur-md">
+                  ${art.category}
+                </span>
+                ${priceBadge}
+              </div>
+
+              ${lockOverlay}
+            </div>
+
+            <!-- 文字与作者信息区 -->
+            <div class="p-5">
+              <h2 onclick="openLightbox('${art.id}')" class="font-serif text-lg font-bold leading-snug cursor-pointer group-hover:text-amberGold-600 dark:group-hover:text-amberGold-300 transition-colors mb-2">
+                ${art.title}
+              </h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed mb-4">
+                ${art.excerpt}
+              </p>
+
+              <!-- 底部作者与交互栏 -->
+              <div class="flex items-center justify-between pt-3.5 border-t border-ivory-100 dark:border-white/5">
+                <div onclick="openCreatorDrawer('${art.author.id}')" class="flex items-center gap-2 cursor-pointer">
+                  <img src="${art.author.avatar}" alt="${art.author.name}" class="w-6 h-6 rounded-full object-cover" />
+                  <span class="text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-amberGold-400 transition-colors">${art.author.name}</span>
+                </div>
+
+                <div class="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+                  <!-- 赞赏数指示 -->
+                  <span class="flex items-center gap-1 font-mono text-[11px] text-amberGold-600 dark:text-amberGold-400" title="累计获得藏家赞赏">
+                    ✦ ¥${art.tipsTotal}
+                  </span>
+                  <!-- 点赞按钮 -->
+                  <button onclick="toggleLike('${art.id}', event)" class="flex items-center gap-1 hover:text-rose-500 transition-colors ${isLiked ? 'text-rose-500 font-medium' : ''}">
+                    <svg class="w-3.5 h-3.5" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                    <span class="font-mono text-[11px]">${art.likes}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleLike(artId, e) {
+      if (e) e.stopPropagation();
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+
+      const idx = appState.likedIds.indexOf(artId);
+      if (idx > -1) {
+        appState.likedIds.splice(idx, 1);
+        art.likes--;
+      } else {
+        appState.likedIds.push(artId);
+        art.likes++;
+        showToast('已加入您的喜爱策展清单');
+      }
+      saveState();
+      renderGallery();
+      if (currentLightboxArtId === artId) renderLightboxContent(artId);
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. 沉浸式灯箱 (Lightbox) 与 付费墙 (Paywall) 渲染
+    // -----------------------------------------------------------------------
+    function openLightbox(artId) {
+      currentLightboxArtId = artId;
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+      art.views++;
+      renderLightboxContent(artId);
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      currentLightboxArtId = null;
+      document.getElementById('lightbox-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderLightboxContent(artId) {
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+
+      const unlocked = hasAccessToArtwork(art);
+      const isLiked = appState.likedIds.includes(art.id);
+      const isBookmarked = appState.bookmarkedIds.includes(art.id);
+      const effectivePrice = getEffectivePrice(art);
+
+      document.getElementById('lb-category-badge').textContent = art.category;
+      const accessBadge = document.getElementById('lb-access-badge');
+      if (art.accessType === 'free') {
+        accessBadge.textContent = 'PUBLIC ACCESS · 免费公开';
+        accessBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-500';
+      } else if (art.accessType === 'vip') {
+        accessBadge.textContent = unlocked ? '✓ LUMIÈRE+ 会员专享已解锁' : '🔒 LUMIÈRE+ 会员专享';
+        accessBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amberGold-400/20 text-amberGold-500 dark:text-amberGold-300';
+      } else {
+        accessBadge.textContent = unlocked ? '✓ 藏家已买断永久阅读' : `🔒 单篇付费专栏 · ¥${art.price}`;
+        accessBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amberGold-400/20 text-amberGold-500 dark:text-amberGold-300';
+      }
+
+      const body = document.getElementById('lightbox-body');
+
+      // 图像区域：若未解锁，叠加艺术磨砂预览遮罩与快捷解锁提示
+      const imageSection = `
+        <div class="relative rounded-2xl overflow-hidden bg-obsidian-950 mb-8 border border-ivory-200 dark:border-white/10">
+          <img src="${art.image}" alt="${art.title}"
+            class="w-full max-h-[65vh] object-contain mx-auto transition-all duration-700 ${!unlocked ? 'blur-md scale-105 opacity-60' : ''}" />
+          
+          ${!unlocked ? `
+            <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-black/45 backdrop-blur-sm">
+              <div class="w-12 h-12 rounded-2xl bg-amberGold-400/20 border border-amberGold-400/40 text-amberGold-300 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </div>
+              <p class="font-serif text-xl sm:text-2xl font-bold text-white mb-1">高清无损原图与完整手稿已锁定</p>
+              <p class="text-xs text-zinc-300 max-w-md mb-4">向下滑动可免费试读前两段策展导语，解锁后可查看并下载 4K 原始分辨率图像。</p>
+              <a href="#paywall-box" class="px-5 py-2 rounded-full text-xs font-semibold bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-colors">
+                前往解锁完整内容 ↓
+              </a>
+            </div>
+          ` : `
+            <div class="flex items-center justify-between px-4 py-2.5 bg-obsidian-900/90 text-zinc-300 text-[11px] font-mono border-t border-white/10">
+              <span>${art.camera}</span>
+              <button onclick="downloadHighRes('${art.title}')" class="text-amberGold-300 hover:underline flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                下载高清原图壁纸
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+
+      // 正文与付费墙区域
+      let articleSection = '';
+      if (unlocked) {
+        articleSection = `
+          <div class="space-y-5 text-sm sm:text-base leading-loose text-zinc-700 dark:text-zinc-300 font-normal">
+            <p class="font-serif text-lg sm:text-xl text-ivory-900 dark:text-zinc-100 leading-relaxed border-l-2 border-amberGold-400 pl-4">
+              ${art.excerpt}
+            </p>
+            ${art.content.map(p => `<p>${p}</p>`).join('')}
+          </div>
+        `;
+      } else {
+        // 未解锁：展示试读导语 + 第一段正文 + 渐隐遮罩 + 商业化双路径解锁卡片
+        const fadeClass = appState.theme === 'dark' ? 'paywall-fade-dark' : 'paywall-fade-light';
+        articleSection = `
+          <div class="relative">
+            <div class="space-y-4 text-sm sm:text-base leading-loose text-zinc-700 dark:text-zinc-300">
+              <p class="font-serif text-lg text-ivory-900 dark:text-zinc-100 leading-relaxed border-l-2 border-amberGold-400 pl-4">
+                ${art.excerpt}
+              </p>
+              <p>${art.content[0] || ''}</p>
+            </div>
+            <!-- 渐隐遮罩 -->
+            <div class="h-28 -mt-24 relative z-10 ${fadeClass}"></div>
+          </div>
+
+          <!-- LUMIÈRE 付费墙解锁行动卡片 -->
+          <div id="paywall-box" class="relative z-20 mt-2 rounded-3xl p-6 sm:p-8 border-2 border-amberGold-400/50 bg-gradient-to-br from-amberGold-400/10 via-ivory-100/80 to-ivory-50 dark:from-amberGold-400/10 dark:via-obsidian-850 dark:to-obsidian-900 text-center shadow-xl">
+            <span class="inline-block px-3 py-1 rounded-full text-[10px] font-mono tracking-widest uppercase bg-amberGold-400/20 text-amberGold-600 dark:text-amberGold-300 mb-3">
+              LUMIÈRE PAYWALL · 支持独立视觉策展
+            </span>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold mb-2">
+              ${art.accessType === 'vip' ? '此深度特展为 LUMIÈRE+ 会员专享' : '解锁完整策展手记与 4K 无损原图'}
+            </h3>
+            <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-xl mx-auto mb-6 leading-relaxed">
+              余下还有 ${art.content.length - 1} 节深度创作手记、完整布光/暗房参数档案及无水印高分辨率壁纸资源。
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-xl mx-auto">
+              ${art.accessType === 'ppv' ? `
+                <button onclick="initiateArticleCheckout('${art.id}')" class="w-full sm:w-auto flex-1 px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold bg-ivory-900 dark:bg-white text-ivory-50 dark:text-obsidian-950 hover:opacity-90 transition-all shadow-md">
+                  单篇买断解锁 · ¥${effectivePrice}
+                  ${appState.userTier === 'collector' ? '<span class="text-[10px] text-emerald-500 ml-1">(已享7折)</span>' : ''}
+                </button>
+              ` : ''}
+
+              <button onclick="openMembershipModal()" class="w-full sm:w-auto flex-1 px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-all shadow-md">
+                开通 LUMIÈRE+ 会员 · ¥58/月起
+              </button>
+            </div>
+
+            <p class="text-[11px] text-zinc-400 mt-4 font-mono">
+              已购作品永久保存在您的藏家账户 · 支持微信 / 支付宝 / Apple Pay
+            </p>
+          </div>
+        `;
+      }
+
+      // 作者与打赏支持横栏
+      const authorAndTipSection = `
+        <div class="mt-10 pt-6 border-t border-ivory-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div onclick="openCreatorDrawer('${art.author.id}')" class="flex items-center gap-3.5 cursor-pointer group">
+            <img src="${art.author.avatar}" alt="${art.author.name}" class="w-12 h-12 rounded-full object-cover border border-amberGold-400/40" />
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="font-serif text-base font-bold group-hover:text-amberGold-400 transition-colors">${art.author.name}</h4>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-ivory-200 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">签约策展人</span>
+              </div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">${art.author.role}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- 赞赏创作者按钮 -->
+            <button onclick="openTipModal('${art.id}')" class="px-4 py-2 rounded-full text-xs font-semibold bg-amberGold-400/15 text-amberGold-600 dark:text-amberGold-300 border border-amberGold-400/40 hover:bg-amberGold-400 hover:text-obsidian-950 transition-all flex items-center gap-1.5">
+              <span>✦ 赞赏创作者</span>
+              <span class="font-mono text-[11px]">(¥${art.tipsTotal})</span>
+            </button>
+
+            <!-- 点赞 -->
+            <button onclick="toggleLike('${art.id}')" class="px-3.5 py-2 rounded-full text-xs font-medium border border-ivory-200 dark:border-white/15 hover:border-rose-400 transition-colors flex items-center gap-1.5 ${isLiked ? 'text-rose-500 border-rose-400/50' : ''}">
+              <span>${isLiked ? '♥' : '♡'}</span>
+              <span class="font-mono">${art.likes}</span>
+            </button>
+
+            <!-- 收藏 -->
+            <button onclick="toggleBookmark('${art.id}')" class="px-3.5 py-2 rounded-full text-xs font-medium border border-ivory-200 dark:border-white/15 hover:border-amberGold-400 transition-colors ${isBookmarked ? 'text-amberGold-400 border-amberGold-400/50' : ''}">
+              ${isBookmarked ? '★ 已收藏' : '☆ 收藏'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      // 藏家评论区
+      const commentsSection = `
+        <div class="mt-8 pt-6 border-t border-ivory-200 dark:border-white/10">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="font-serif text-lg font-bold">藏家与读者沙龙 (${art.comments.length})</h4>
+            <span class="text-xs text-zinc-400 font-mono">已有 ${art.tipsCount} 位读者赞赏支持</span>
+          </div>
+
+          <form onsubmit="submitComment(event, '${art.id}')" class="flex gap-2.5 mb-6">
+            <input id="comment-input-${art.id}" type="text" required placeholder="写下您的观展感受或技术交流..."
+              class="flex-1 px-4 py-2.5 rounded-full bg-ivory-100 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 text-xs focus:outline-none focus:border-amberGold-400" />
+            <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-medium bg-ivory-900 dark:bg-white text-ivory-50 dark:text-obsidian-950 hover:opacity-90 transition-opacity">
+              发表评论
+            </button>
+          </form>
+
+          <div class="space-y-3.5">
+            ${art.comments.length === 0
+              ? '<p class="text-xs text-zinc-400 py-4 text-center">暂无评论，成为第一位发表观展随笔的藏家吧。</p>'
+              : art.comments.map(c => `
+                <div class="p-4 rounded-2xl bg-ivory-100/70 dark:bg-obsidian-850/80 border border-ivory-200/70 dark:border-white/5">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-semibold">${c.user}</span>
+                      ${c.badge ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amberGold-400/20 text-amberGold-600 dark:text-amberGold-300">${c.badge}</span>` : ''}
+                      ${c.isTipper ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amberGold-400 text-obsidian-950 font-semibold">✦ 赞赏藏家</span>` : ''}
+                    </div>
+                    <span class="text-[11px] text-zinc-400 font-mono">${c.time}</span>
+                  </div>
+                  <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">${c.text}</p>
+                </div>
+              `).join('')
+            }
+          </div>
+        </div>
+      `;
+
+      body.innerHTML = `
+        <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight mb-6">${art.title}</h2>
+        ${imageSection}
+        ${articleSection}
+        ${authorAndTipSection}
+        ${commentsSection}
+      `;
+    }
+
+    function toggleBookmark(artId) {
+      const idx = appState.bookmarkedIds.indexOf(artId);
+      if (idx > -1) {
+        appState.bookmarkedIds.splice(idx, 1);
+        showToast('已从个人艺术收藏夹移除');
+      } else {
+        appState.bookmarkedIds.push(artId);
+        showToast('已保存至您的私人策展收藏夹');
+      }
+      saveState();
+      if (currentLightboxArtId === artId) renderLightboxContent(artId);
+    }
+
+    function downloadHighRes(title) {
+      showToast(`正在打包《${title}》4K 无损原图壁纸，已开始下载...`, 'emerald');
+    }
+
+    function submitComment(e, artId) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-input-${artId}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+
+      const badgeMap = {
+        free: null,
+        collector: 'LUMIÈRE+ 藏家',
+        patron: 'Patron 年度赞助人'
+      };
+
+      art.comments.unshift({
+        user: '林知夏 (我)',
+        badge: badgeMap[appState.userTier],
+        text,
+        time: '刚刚',
+        isTipper: false
+      });
+
+      saveState();
+      renderLightboxContent(artId);
+      showToast('您的观展评论已发布');
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. 收银台支付流程 (Checkout Modal)
+    // -----------------------------------------------------------------------
+    function initiateArticleCheckout(artId) {
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+
+      const effectivePrice = getEffectivePrice(art);
+      const isDiscounted = appState.userTier === 'collector';
+
+      pendingCheckout = {
+        type: 'ppv',
+        artId: art.id,
+        title: '单篇付费专栏买断解锁',
+        itemName: `《${art.title}》`,
+        price: effectivePrice,
+        originalPrice: art.price
+      };
+
+      document.getElementById('checkout-title').textContent = pendingCheckout.title;
+      document.getElementById('checkout-item-name').textContent = pendingCheckout.itemName;
+      document.getElementById('checkout-price').textContent = `¥${effectivePrice.toFixed(2)}`;
+      document.getElementById('checkout-btn-price').textContent = `¥${effectivePrice.toFixed(2)}`;
+
+      const discountNote = document.getElementById('checkout-discount-note');
+      if (isDiscounted) {
+        discountNote.classList.remove('hidden');
+        document.getElementById('checkout-saved-amount').textContent = `-¥${(art.price - effectivePrice).toFixed(2)}`;
+      } else {
+        discountNote.classList.add('hidden');
+      }
+
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function selectMembershipPlan(planId) {
+      if (planId === 'free') {
+        appState.userTier = 'free';
+        saveState();
+        updateUserTierUI();
+        renderHero();
+        renderGallery();
+        closeMembershipModal();
+        showToast('已切换为 Reader 免费读者身份');
+        return;
+      }
+
+      const plans = {
+        collector: { title: '开通 LUMIÈRE+ 藏家月卡', itemName: 'LUMIÈRE+ Collector 藏家会员（30天全站VIP畅读）', price: 58 },
+        patron: { title: '升级 Patron 年度赞助人', itemName: 'LUMIÈRE+ Patron 赞助人年卡（全站零门槛通览 + 季度实体礼盒）', price: 498 }
+      };
+
+      const selected = plans[planId];
+      pendingCheckout = {
+        type: 'plan',
+        planId,
+        title: selected.title,
+        itemName: selected.itemName,
+        price: selected.price
+      };
+
+      document.getElementById('checkout-title').textContent = selected.title;
+      document.getElementById('checkout-item-name').textContent = selected.itemName;
+      document.getElementById('checkout-price').textContent = `¥${selected.price.toFixed(2)}`;
+      document.getElementById('checkout-btn-price').textContent = `¥${selected.price.toFixed(2)}`;
+      document.getElementById('checkout-discount-note').classList.add('hidden');
+
+      closeMembershipModal();
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function selectPayMethod(method) {
+      selectedPayMethod = method;
+      ['wechat', 'alipay', 'apple'].forEach(m => {
+        const btn = document.getElementById(`pay-${m}`);
+        if (m === method) {
+          btn.className = 'pay-method-btn flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border-2 border-amberGold-400 bg-amberGold-400/10 text-xs font-medium transition-all';
+        } else {
+          btn.className = 'pay-method-btn flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border border-ivory-200 dark:border-white/10 bg-ivory-100/50 dark:bg-obsidian-850 text-xs font-medium transition-all';
+        }
+      });
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+      pendingCheckout = null;
+    }
+
+    function confirmCheckoutPayment() {
+      if (!pendingCheckout) return;
+
+      if (pendingCheckout.type === 'ppv') {
+        if (!appState.unlockedIds.includes(pendingCheckout.artId)) {
+          appState.unlockedIds.push(pendingCheckout.artId);
+        }
+        appState.creatorEarnings.ppvSales += pendingCheckout.price;
+        saveState();
+        closeCheckoutModal();
+        renderHero();
+        renderGallery();
+        if (currentLightboxArtId === pendingCheckout.artId) {
+          renderLightboxContent(pendingCheckout.artId);
+        }
+        showToast('支付成功！已为您永久解锁完整策展图文与 4K 原图', 'emerald');
+      } else if (pendingCheckout.type === 'plan') {
+        appState.userTier = pendingCheckout.planId;
+        appState.creatorEarnings.subscriptionShare += +(pendingCheckout.price * 0.8).toFixed(2);
+        saveState();
+        updateUserTierUI();
+        closeCheckoutModal();
+        renderHero();
+        renderGallery();
+        if (currentLightboxArtId) {
+          renderLightboxContent(currentLightboxArtId);
+        }
+        showToast('尊享会员已激活！全站专享特展已为您自动解锁', 'emerald');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. 创作者打赏系统 (Tip Jar)
+    // -----------------------------------------------------------------------
+    function openTipModal(artId) {
+      pendingTipArtId = artId;
+      const art = appState.artworks.find(a => a.id === artId);
+      if (!art) return;
+
+      document.getElementById('tip-author-avatar').src = art.author.avatar;
+      document.getElementById('tip-author-name').textContent = `赞赏 ${art.author.name}`;
+      document.getElementById('tip-modal').classList.remove('hidden');
+    }
+
+    function closeTipModal() {
+      document.getElementById('tip-modal').classList.add('hidden');
+      pendingTipArtId = null;
+    }
+
+    function selectTipAmount(amount, btnEl) {
+      document.getElementById('tip-custom-amount').value = amount;
+      document.querySelectorAll('.tip-preset-btn').forEach(b => {
+        b.className = 'tip-preset-btn py-3 px-2 rounded-2xl border border-ivory-200 dark:border-white/10 bg-ivory-100/60 dark:bg-obsidian-850 text-center hover:border-amberGold-400 transition-all';
+      });
+      if (btnEl) {
+        btnEl.className = 'tip-preset-btn py-3 px-2 rounded-2xl border-2 border-amberGold-400 bg-amberGold-400/10 text-center transition-all';
+      }
+    }
+
+    function submitTip() {
+      const art = appState.artworks.find(a => a.id === pendingTipArtId);
+      if (!art) return;
+
+      const amount = Math.max(1, Number(document.getElementById('tip-custom-amount').value) || 28);
+      const msg = document.getElementById('tip-message').value.trim() || '支持独立视觉创作！';
+
+      art.tipsTotal += amount;
+      art.tipsCount += 1;
+      appState.creatorEarnings.tipsReceived += amount;
+
+      art.comments.unshift({
+        user: '林知夏 (我)',
+        badge: appState.userTier === 'free' ? null : 'LUMIÈRE+ 藏家',
+        text: `【赞赏了 ¥${amount}】${msg}`,
+        time: '刚刚',
+        isTipper: true
+      });
+
+      saveState();
+      closeTipModal();
+      renderGallery();
+      if (currentLightboxArtId === art.id) {
+        renderLightboxContent(art.id);
+      }
+      showToast(`感谢您的 ¥${amount} 赞赏！金色赞赏徽章留言已置顶展示`, 'gold');
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. 会员弹窗与发布工作台交互
+    // -----------------------------------------------------------------------
+    function openMembershipModal() {
+      updateUserTierUI();
+      document.getElementById('membership-modal').classList.remove('hidden');
+    }
+
+    function closeMembershipModal() {
+      document.getElementById('membership-modal').classList.add('hidden');
+    }
+
+    function openPublishModal() {
+      document.getElementById('publish-modal').classList.remove('hidden');
+    }
+
+    function closePublishModal() {
+      document.getElementById('publish-modal').classList.add('hidden');
+    }
+
+    function setPubPresetImg(url) {
+      document.getElementById('pub-image').value = url;
+    }
+
+    function togglePublishPricing(val) {
+      const box = document.getElementById('pub-price-box');
+      if (val === 'ppv') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function handlePublishSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('pub-title').value.trim();
+      const category = document.getElementById('pub-category').value;
+      const camera = document.getElementById('pub-camera').value.trim() || 'Leica SL2-S · 50mm Summilux';
+      const image = document.getElementById('pub-image').value.trim();
+      const accessType = document.querySelector('input[name="accessType"]:checked').value;
+      const price = accessType === 'ppv' ? Math.max(1, Number(document.getElementById('pub-price').value) || 18) : 0;
+      const excerpt = document.getElementById('pub-excerpt').value.trim();
+      const rawContent = document.getElementById('pub-content').value.trim();
+      const paragraphs = rawContent.split(/\n+/).filter(Boolean);
+
+      const newArt = {
+        id: 'art-' + Date.now(),
+        title,
+        category,
+        author: {
+          id: 'author-1',
+          name: '林知夏',
+          role: '建筑摄影师 · 东京/上海',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+          bio: '专注清水混凝土与自然光影的交互叙事，作品多次刊登于《Domus》与《新建筑》。',
+          followers: 14281
+        },
+        image,
+        camera,
+        accessType,
+        price,
+        seriesLabel: accessType === 'vip' ? 'LUMIÈRE+ 专享' : (accessType === 'ppv' ? `¥${price}` : null),
+        likes: 1,
+        views: 1,
+        tipsTotal: 0,
+        tipsCount: 0,
+        createdAt: '2026-12-03',
+        excerpt,
+        content: paragraphs.length ? paragraphs : [excerpt],
+        comments: []
+      };
+
+      appState.artworks.unshift(newArt);
+      saveState();
+      closePublishModal();
+      resetFilters();
+      showToast(`新作《${title}》已发布！可切换顶部身份测试付费墙效果`, 'emerald');
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. 创作者档案与收益看板抽屉 (Creator Profile & Earnings Drawer)
+    // -----------------------------------------------------------------------
+    function openCreatorDrawer(authorId) {
+      const isSelf = authorId === 'self' || authorId === 'author-1';
+      const targetAuthorId = authorId === 'self' ? 'author-1' : authorId;
+      const authorWorks = appState.artworks.filter(a => a.author.id === targetAuthorId);
+      const author = authorWorks[0]?.author || appState.artworks[0].author;
+      const isFollowed = appState.followedAuthors.includes(author.id);
+
+      document.getElementById('drawer-subtitle').textContent = isSelf ? 'CREATOR STUDIO & EARNINGS' : 'CURATOR PORTFOLIO';
+
+      const e = appState.creatorEarnings;
+      const totalIncome = (e.subscriptionShare + e.ppvSales + e.tipsReceived).toFixed(2);
+
+      const earningsDashboard = isSelf ? `
+        <div class="rounded-2xl p-5 mb-6 bg-gradient-to-br from-obsidian-900 to-obsidian-850 text-white border border-amberGold-400/40 shadow-lg">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-amberGold-300">创作者商业收益看板</span>
+            <button onclick="simulateWithdraw()" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-amberGold-400 text-obsidian-950 hover:bg-amberGold-300 transition-colors">
+              申请提现
+            </button>
+          </div>
+          <div class="mb-4">
+            <span class="text-xs text-zinc-400 block">累计可结算总收益 (RMB)</span>
+            <span class="font-mono text-3xl font-bold text-white">¥${totalIncome}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-xs">
+            <div>
+              <span class="text-[10px] text-zinc-400 block">会员订阅分成</span>
+              <span class="font-mono font-semibold text-amberGold-300">¥${e.subscriptionShare.toFixed(0)}</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-zinc-400 block">单篇专栏买断</span>
+              <span class="font-mono font-semibold text-emerald-400">¥${e.ppvSales.toFixed(0)}</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-zinc-400 block">藏家赞赏总额</span>
+              <span class="font-mono font-semibold text-sky-400">¥${e.tipsReceived.toFixed(0)}</span>
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      const container = document.getElementById('creator-drawer-content');
+      container.innerHTML = `
+        <div class="flex items-center gap-4 mb-5">
+          <img src="${author.avatar}" alt="${author.name}" class="w-16 h-16 rounded-full object-cover border-2 border-amberGold-400" />
+          <div class="flex-1">
+            <h3 class="font-serif text-2xl font-bold">${author.name}</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">${author.role}</p>
+            <p class="text-xs font-mono text-amberGold-500 mt-1">${author.followers.toLocaleString()} 位藏家关注</p>
+          </div>
+          ${!isSelf ? `
+            <button onclick="toggleFollowAuthor('${author.id}')" class="px-4 py-2 rounded-full text-xs font-medium ${isFollowed ? 'border border-ivory-300 dark:border-white/20' : 'bg-amberGold-400 text-obsidian-950 font-semibold'}">
+              ${isFollowed ? '✓ 已关注' : '+ 关注策展人'}
+            </button>
+          ` : ''}
+        </div>
+
+        <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed mb-6">${author.bio}</p>
+
+        ${earningsDashboard}
+
+        <h4 class="font-serif text-lg font-bold mb-3.5">已发布策展专栏 (${authorWorks.length})</h4>
+        <div class="space-y-3">
+          ${authorWorks.map(w => `
+            <div onclick="closeCreatorDrawer(); openLightbox('${w.id}')" class="flex items-center gap-3.5 p-2.5 rounded-2xl bg-ivory-100/70 dark:bg-obsidian-850 border border-ivory-200 dark:border-white/10 hover:border-amberGold-400 cursor-pointer transition-all">
+              <img src="${w.image}" alt="${w.title}" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amberGold-400/15 text-amberGold-600 dark:text-amberGold-300">
+                    ${w.accessType === 'free' ? '免费公开' : (w.accessType === 'vip' ? 'LUMIÈRE+ 专享' : `单篇 ¥${w.price}`)}
+                  </span>
+                  <span class="text-[10px] text-zinc-400 font-mono">♥ ${w.likes}</span>
+                </div>
+                <p class="text-xs font-semibold truncate">${w.title}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('creator-drawer').classList.remove('hidden');
+    }
+
+    function closeCreatorDrawer() {
+      document.getElementById('creator-drawer').classList.add('hidden');
+    }
+
+    function toggleFollowAuthor(authorId) {
+      const idx = appState.followedAuthors.indexOf(authorId);
+      if (idx > -1) {
+        appState.followedAuthors.splice(idx, 1);
+        showToast('已取消关注该策展人');
+      } else {
+        appState.followedAuthors.push(authorId);
+        showToast('已关注该策展人，新作上线将第一时间通知您');
+      }
+      saveState();
+      openCreatorDrawer(authorId);
+    }
+
+    function simulateWithdraw() {
+      showToast('提现申请已提交至结算银行账户，预计 2 小时内到账', 'emerald');
+    }
+
+    // -----------------------------------------------------------------------
+    // 13. 启动初始化
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme();
+      updateUserTierUI();
+      renderHero();
+      renderCategoryFilters();
+      renderGallery();
+    });
+  </script>
 </body>
 </html>
